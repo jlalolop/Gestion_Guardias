@@ -1,0 +1,249 @@
+const db = require('../config/db').promise();
+const usuariosModel = require('./usuariosModel');
+const dniRegex = /^[0-9]{8}[A-Z]$/;
+const correoRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+const nombreRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s-]{2,50}$/;
+const XLSX = require("xlsx");
+
+exports.createProfesor = async (dni, nombre, correo, ocupacion) => {
+
+    if (!dni) {
+        throw new Error('El dni es obligatorio');
+    }
+    const dniBD = dni.trim().toUpperCase();
+    if (!dniRegex.test(dniBD)) {
+        throw new Error('El dni es invalido');
+    }
+
+    if (!nombre) {
+        throw new Error('El nombre es obligatorio');
+    }
+
+    const nombreBD = nombre
+        .trim()
+        .split(/\s+/)
+        .map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+        .join(' ');
+
+    if (!nombreRegex.test(nombreBD)) {
+        throw new Error('El nombre es invalido');
+    }
+
+    if (!correo) {
+        throw new Error('El correo es obligatorio');
+    }
+    const correoBD = correo.trim().toLowerCase();
+
+    if (!correoRegex.test(correoBD)) {
+        throw new Error('El correo es invalido');
+    }
+
+    if (!ocupacion || (ocupacion !== 'DIRECTOR' && ocupacion !== 'PROFESOR')) {
+        throw new Error('La ocupacion es incorrecta');
+    }
+
+    const profesor = await exports.readProfesor(dni);
+
+    if (profesor) {
+        throw new Error('El dni ya existe');
+    }
+
+    const resultUsuario = await usuariosModel.createUsuario(correoBD, dniBD, ocupacion);
+
+    const idUsuario = resultUsuario.insertId;
+
+    const sql = 'INSERT INTO profesores (dni, nombre, correo, ocupacion, id_usuario) VALUES (?,?,?,?,?)';
+
+    const [resultProfesor] = await db.query(sql, [dniBD, nombreBD, correoBD, ocupacion, idUsuario]);
+
+    return resultProfesor;
+
+
+};
+
+exports.readProfesorUsuario = async (idUsuario) => {
+
+    if (!idUsuario || isNaN(idUsuario)) {
+        throw new Error('Profesor no encontrado');
+    }
+
+    const sql = 'SELECT * FROM profesores WHERE id_usuario = ?';
+
+    const [result] = await db.query(sql, [idUsuario]);
+
+    if (result.length === 0) {
+        return null;
+    }
+
+    return result[0];
+};
+
+exports.readProfesor = async (dni) => {
+    if (!dni) {
+        throw new Error('Profesor no encontrado');
+    }
+    const dniBD = dni.trim().toUpperCase();
+    if (!dniRegex.test(dniBD)) {
+        throw new Error('Profesor no encontrado');
+    }
+
+    const sql = 'SELECT * FROM profesores WHERE dni = ?';
+
+    const [result] = await db.query(sql, [dniBD]);
+
+
+    if (result.length === 0) {
+        return null;
+    }
+
+    return result[0];
+
+};
+
+exports.readProfesores = async () => {
+    const sql = 'SELECT * FROM profesores';
+
+    const [result] = await db.query(sql);
+
+    return result
+};
+
+
+exports.updateProfesor = async (dni, correo, password, ocupacion) => {
+
+    if (!dni) {
+        throw new Error('El dni es obligatorio');
+    }
+    const dniBD = dni.trim().toUpperCase();
+    if (!dniRegex.test(dniBD)) {
+        throw new Error('El dni es invalido');
+    }
+
+    if (!correo) {
+        throw new Error('El correo es obligatorio');
+    }
+    const correoBD = correo.trim().toLowerCase();
+    if (!correoRegex.test(correoBD)) {
+        throw new Error('El correo es invalido');
+    }
+
+    if (!ocupacion || (ocupacion !== 'DIRECTOR' && ocupacion !== 'PROFESOR')) {
+        throw new Error('La ocupacion es incorrecta');
+    }
+
+    if (!password || password.length < 8) {
+        throw new Error('La contraseña debe tener minimo 8 caracteres');
+    }
+
+    const profesor = await exports.readProfesor(dniBD);
+
+    if (!profesor) {
+        throw new Error('El profesor no existe');
+    }
+
+    const resultUser = await usuariosModel.updateUsuario(profesor.id_usuario, correoBD, password, "PROFESOR");
+
+    const sql = 'UPDATE profesores SET correo = ?, ocupacion = ?  WHERE dni = ?';
+
+    const [result] = await db.query(sql, [correoBD, ocupacion, dniBD]);
+
+    if (result.affectedRows === 0) {
+        throw new Error('Profesor no encontrado');
+    }
+
+    return result;
+
+
+};
+
+exports.deleteProfesor = async (dni) => {
+
+    if (!dni) {
+        throw new Error('El dni es obligatorio');
+    }
+    const dniBD = dni.trim().toUpperCase();
+    if (!dniRegex.test(dniBD)) {
+        throw new Error('El dni es invalido');
+    }
+
+    const profesor = await exports.readProfesor(dniBD);
+    if (!profesor) {
+        throw new Error('El profesor no existe');
+    }
+
+    const sql = 'DELETE FROM profesores WHERE dni = ?';
+
+    const [result] = await db.query(sql, [dniBD]);
+
+    if (result.affectedRows === 0) {
+        throw new Error('Profesor no encontrado');
+    }
+
+    const resultUsuario = await usuariosModel.deleteUsuario(profesor.id_usuario);
+
+    return result;
+};
+
+exports.importarProfesores = async (archivo) => {
+
+    const workbook = XLSX.read(archivo.buffer);
+
+    const nombreHoja = workbook.SheetNames[0];
+
+    const hoja = workbook.Sheets[nombreHoja];
+
+    const datos = XLSX.utils.sheet_to_json(hoja);
+
+    if (datos.length === 0) {
+        throw new Error("El archivo está vacío");
+    }
+
+    const columnas = Object.keys(datos[0]);
+
+    const obligatorias = [
+        "dni",
+        "nombre",
+        "correo"
+    ];
+
+    
+
+    for (const columna of obligatorias) {
+
+        if (!columnas.includes(columna)) {
+
+            throw new Error(`Falta la columna ${columna}`);
+
+        }
+
+    }
+    const profesoresCreados = [];
+    const errores = [];
+
+    for (const profesor of datos) {
+        try {
+            await exports.createProfesor(
+                profesor.dni,
+                profesor.nombre,
+                profesor.correo,
+                "PROFESOR"
+            );
+
+            profesoresCreados.push(profesor.dni);
+
+        } catch (err) {
+
+            errores.push({
+                dni: profesor.dni,
+                error: err.message
+            });
+
+        }
+    }
+    console.log(errores);
+    return {
+        insertados: profesoresCreados,
+        errores
+    };
+
+}
