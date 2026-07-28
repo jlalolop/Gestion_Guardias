@@ -1,0 +1,19 @@
+.fc-event-main {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+}
+
+
+
+.bloqueado,
+.bloqueado:hover {
+    cursor: not-allowed !important;
+    opacity: 0.7;
+}
+.no-bloqueado,
+.no-bloqueado:hover {
+    cursor: pointer;
+    
+}

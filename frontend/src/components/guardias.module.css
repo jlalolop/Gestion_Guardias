@@ -1,0 +1,156 @@
+
+
+.body {
+    min-height: 100vh;
+    background: #f4f6f8;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 30px;
+}
+
+
+.table {
+    width: 90%;
+    max-width: 900px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+
+.title {
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-size: 32px;
+}
+
+
+.tableElement {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.thead {
+    background: #34495e;
+    color: white;
+}
+
+.cell {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.rowEven {
+    background: #f8f9fa;
+}
+
+.rowHover:hover {
+    background: #e9ecef;
+    transition: 0.2s;
+}
+
+
+.button {
+    padding: 10px 16px;
+    margin: 4px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #5d6d7e;
+    color: white;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.button:hover {
+    background: #34495e;
+    transform: translateY(-1px);
+}
+
+.formDiv {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.createForm {
+    width: 90%;
+    max-width: 500px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.subtitle {
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+.input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd1d1;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    outline: none;
+}
+
+.input:focus {
+    border-color: #5d6d7e;
+}
+
+.inputDate{
+    width: 20%;
+    padding: 12px;
+    border: 1px solid #ccd1d1;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    outline: none;
+    margin: 4px;
+}
+.inputDate:focus{
+    border-color: #5d6d7e;
+}
+
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+
+    .table,
+    .createForm {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .cell {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .button {
+        width: 100%;
+    }
+
+    .buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+}
