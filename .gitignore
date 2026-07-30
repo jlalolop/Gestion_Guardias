@@ -18,3 +18,7 @@ Thumbs.db
 
 # Vite
 .vite/
+
+#certificados
+backend/config/ca.pem
+
