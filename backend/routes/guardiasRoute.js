@@ -4,16 +4,22 @@ const router = express.Router();
 
 const guardiasController = require('../controllers/guardiasController');
 
-router.post('/guardias', guardiasController.createGuardia);
+const {verificarToken} = require('../middlewares/auth');
 
-router.get('/guardias', guardiasController.readGuardias);
+router.post('/guardias', verificarToken, guardiasController.createGuardia);
 
-router.get('/guardias/:id', guardiasController.readGuardia);
+router.post('/curso', verificarToken, guardiasController.createGuardiasCurso);
 
-router.put('/guardias/:id', guardiasController.updateGuardia);
+router.get('/guardias', verificarToken, guardiasController.readGuardias);
 
-router.put('/asignacion-automatica', guardiasController.asignarCursoAutomaticamente);
+router.get('/guardias/:id', verificarToken, guardiasController.readGuardia);
 
-router.delete('/guardias/:id', guardiasController.deleteGuardia);
+router.get('/guardia/autocompletar', verificarToken, guardiasController.obtenerGuardiaParaAutoCompletar);
+
+router.put('/guardias/:id', verificarToken, guardiasController.updateGuardia);
+
+router.put('/asignacion-automatica', verificarToken, guardiasController.asignarCursoAutomaticamente);
+
+router.delete('/guardias/:id', verificarToken, guardiasController.deleteGuardia);
 
 module.exports = router;

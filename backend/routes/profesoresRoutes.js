@@ -6,18 +6,20 @@ const upload = require('../middlewares/upload');
 
 const profesoresController = require('../controllers/profesoresController');
 
-router.post('/profesores', profesoresController.createProfesor);
+const {verificarToken} = require('../middlewares/auth');
 
-router.post('/profesores/importar', upload.single('archivo'), profesoresController.importarProfesores);
+router.post('/profesor', verificarToken, profesoresController.createProfesor);
 
-router.get('/profesores', profesoresController.readProfesores);
+router.post('/profesores/importar', upload.single('archivo'), verificarToken, profesoresController.importarProfesores);
 
-router.get('/profesores/:dni', profesoresController.readProfesor);
+router.get('/profesores', verificarToken, profesoresController.readProfesores);
 
-router.get('/profesor/:idUsuario', profesoresController.readProfesorUsuario);
+router.get('/profesores/:dni', verificarToken, profesoresController.readProfesor);
 
-router.put('/profesores/:dni', profesoresController.updateProfesor);
+router.get('/profesor/:idUsuario', verificarToken, profesoresController.readProfesorUsuario);
 
-router.delete('/profesores/:dni', profesoresController.deleteProfesor);
+router.put('/profesores/:dni', verificarToken, profesoresController.updateProfesor);
+
+router.delete('/profesores/:dni', verificarToken, profesoresController.deleteProfesor);
 
 module.exports = router;

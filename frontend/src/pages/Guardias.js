@@ -10,6 +10,7 @@ import MenuButton from "../components/menuButton";
 import LogoutButton from "../components/Logout";
 import styles from "../components/guardias.module.css";
 import "../components/guardias.css";
+import Swal from "sweetalert2";
 
 
 function Guardias() {
@@ -18,7 +19,10 @@ function Guardias() {
   const calendarRef = useRef(null);
   const [mostrarForm, setMostrarForm] = useState(false);
   const [mostrarFormAsignar, setMostrarFormAsignar] = useState(false);
+  const [mostrarFormInforme, setMostrarFormInforme] = useState(false);
+  const [fechaInformeDia, setFechaInformeDia] = useState("");
   const [opcion, setOpcion] = useState("");
+  const [opcionInforme, setOpcionInforme] = useState("")
   const [profesorSeleccionado, setProfesorSeleccionado] = useState("");
   const [aulaSeleccionada, setAulaSeleccionada] = useState("");
   const [espacioSeleccionado, setEspacioSeleccionado] = useState("");
@@ -30,9 +34,50 @@ function Guardias() {
   const [fechaAsignar, setFechaAsignar] = useState("");
   const [horaAsignar, setHoraAsignar] = useState("");
   const [curso, setCurso] = useState("");
+  const [intervaloFecha, setIntervaloFecha] = useState("");
+  const [guardandoCurso, setGuardandoCurso] = useState(false);
+
+  const [guardiasPreview, setGuardiasPreview] = useState([]);
+  const [mostrarPreview, setMostrarPreview] = useState(false);
+
+
+
+
+
+  const fechaInicioCurso = new Date('2025-09-15');
+  const fechaFinPrimerTrimestre = new Date('2025-12-19');
+  const fechaInicioSegundoTrimestre = new Date('2026-01-08');
+  const fechaFinSegundoTrimestre = new Date('2026-03-27');
+  const fechaInicioTercerTrimestre = new Date('2026-04-06');
+  const fechaFinCurso = new Date('2026-06-22');
+  const fechasVacaciones = [new Date('2025-10-13'), new Date('2025-12-08'), new Date('2026-03-02'), new Date('2026-05-01')];
+  const horasInicio = ['08:15', '09:15', '10:15', '11:15', '11:45', '12:45', '13:45'];
+  const horasFin = {
+    '08:15': '09:15',
+    '09:15': '10:15',
+    '10:15': '11:15',
+    '11:15': '11:45',
+    '11:45': '12:45',
+    '12:45': '13:45',
+    '13:45': '14:45'
+  };
 
   const user = JSON.parse(localStorage.getItem("user"));
   const profesor = JSON.parse(localStorage.getItem("profesor"));
+
+
+  const generarPreview = () => {
+
+    let guardias = organizacionInicial();
+
+    guardias = asignarProfesores(
+      guardias,
+      profesores
+    );
+
+    setGuardiasPreview(guardias);
+    setMostrarPreview(true);
+  };
 
 
   const formatearFecha = (fecha) => {
@@ -84,6 +129,7 @@ function Guardias() {
       }));
 
       setEventos(eventosFormateados);
+
     } catch (error) {
       console.error("Error cargando guardias:", error);
     }
@@ -145,7 +191,11 @@ function Guardias() {
         curso: curso
       });
 
-      alert(res.data.message);
+      Swal.fire({
+        icon: "success",
+        title: "Guardia Creada",
+        text: "La guardia se ha creado correctamente."
+      });
       setFecha("");
       setHoraInicio("");
       setProfesorSeleccionado("");
@@ -156,19 +206,118 @@ function Guardias() {
       setMostrarForm(false);
       fetchGuardias();
     } catch (error) {
-      alert("ERROR!!! " + error.response?.data?.message);
+      Swal.fire({
+        icon: "error",
+        title: "ERROR!!!",
+        text: error.response?.data?.message
+      });
+    }
+  };
+
+  const guardarGuardia = async (guardia) => {
+    try {
+
+      const datos = {
+        fecha: formatearFecha(guardia.fecha),
+        hora_inicio: guardia.hora_inicio,
+        dni: guardia.dni,
+        id_aula: guardia.id_aula || null,
+        id_espacio: guardia.id_espacio || null,
+        curso: guardia.curso || null
+      };
+
+      console.log("GUARDIA A GUARDAR:", datos);
+
+      await API.post("/api/curso", datos);
+
+      return true;
+
+    } catch (error) {
+
+      console.error("STATUS:", error.response?.status);
+      console.error("RESPUESTA BACKEND:", error.response?.data);
+      console.error("ERROR:", error);
+
+      throw error;
     }
   };
 
   const deleteGuardia = async (idGuardia) => {
     try {
       const res = await API.delete(`/api/guardias/${idGuardia}`);
-      alert(res.data.message);
+      Swal.fire({
+        icon: "success",
+        title: "Guardia eliminada",
+        text: "La guardia se ha eliminado correctamente."
+      });
       fetchGuardias();
     } catch (error) {
-      alert("ERROR!!! " + error.response?.data?.message);
+      Swal.fire({
+        icon: "error",
+        title: "ERROR!!!",
+        text: error.response?.data?.message
+      });
     }
   };
+
+  const generarInforme = async (e) => {
+    e.preventDefault();
+    try {
+      if (opcionInforme === "Dia") {
+        const res = await API.get("/api/informesDia", {
+          params: {
+            fecha: fechaInformeDia
+          },
+          responseType: "blob"
+        });
+        const blob = new Blob([res.data], { type: "application/pdf" });
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `informe-${fechaInformeDia}.pdf`;
+        a.click();
+
+        window.URL.revokeObjectURL(url);
+        Swal.fire({
+          icon: "success",
+          title: "Informe de Guardias Generado",
+          text: "El informe se ha generado correctamente"
+        });
+        setFechaInformeDia("")
+      } else {
+        const intervalo = JSON.parse(intervaloFecha);
+        const res = await API.get("/api/informesIntervalo", {
+          params: {
+            fechaInicio: intervalo.fecha_inicio,
+            fechaFin: intervalo.fecha_fin
+          },
+          responseType: "blob"
+        });
+        const blob = new Blob([res.data], { type: "application/pdf" });
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `informe-${intervalo.fecha_inicio}-${intervalo.fecha_fin}.pdf`;
+        a.click();
+
+        window.URL.revokeObjectURL(url);
+        Swal.fire({
+          icon: "success",
+          title: "Informe de Guardias Generado",
+          text: "El informe se ha generado correctamente"
+        });
+        setIntervaloFecha("");
+      }
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "ERROR!!!",
+        text: error.response?.data?.message || "No se pudo generar el informe"
+      });
+    }
+  }
 
   const asignarGuardia = async (e) => {
     e.preventDefault();
@@ -178,15 +327,145 @@ function Guardias() {
         hora_inicio: horaAsignar,
         curso: curso
       });
-      alert(res.data.message);
+      Swal.fire({
+        icon: "success",
+        title: "Curso asignado",
+        text: "El curso se ha asignado correctamente"
+      });
       setFechaAsignar("");
       setHoraAsignar("");
       setCurso("");
       fetchGuardias();
     } catch (error) {
-      alert("ERROR!!! " + error.response?.data?.message)
+      Swal.fire({
+        icon: "error",
+        title: "ERROR!!!",
+        text: error.response?.data?.message
+      });
     }
   }
+
+  const esDiaLectivo = (fecha) => {
+
+    const diaSemana = fecha.getDay();
+
+
+    if (diaSemana === 0 || diaSemana === 6) {
+      return false;
+    }
+
+    const esFestivo = fechasVacaciones.some(festivo =>
+      festivo.getFullYear() === fecha.getFullYear() &&
+      festivo.getMonth() === fecha.getMonth() &&
+      festivo.getDate() === fecha.getDate()
+    );
+
+    if (esFestivo) {
+      return false;
+    }
+
+    const dentroPrimerTrimestre =
+      fecha >= fechaInicioCurso &&
+      fecha <= fechaFinPrimerTrimestre;
+
+    const dentroSegundoTrimestre =
+      fecha >= fechaInicioSegundoTrimestre &&
+      fecha <= fechaFinSegundoTrimestre;
+
+    const dentroTercerTrimestre =
+      fecha >= fechaInicioTercerTrimestre &&
+      fecha <= fechaFinCurso;
+
+    return (
+      dentroPrimerTrimestre ||
+      dentroSegundoTrimestre ||
+      dentroTercerTrimestre
+    );
+  };
+
+  const deshabilitarGenerarReparto = () => {
+    return eventos?.length > 0;
+  }
+
+
+  const guardarCurso = async (guardias) => {
+
+    setGuardandoCurso(true);
+
+    try {
+
+      let semana = guardias.map(g => ({
+        ...g,
+        fecha: new Date(g.fecha)
+      }));
+
+      const todasLasGuardias = [];
+
+      while (
+        semana.length > 0 &&
+        semana[0].fecha < fechaFinCurso
+      ) {
+
+        for (const guardia of semana) {
+
+          if (esDiaLectivo(guardia.fecha)) {
+
+            todasLasGuardias.push({
+              ...guardia,
+              fecha: formatearFecha(guardia.fecha)
+            });
+
+          }
+        }
+
+        semana.forEach(guardia => {
+
+          guardia.fecha = new Date(
+            guardia.fecha.getTime() +
+            7 * 24 * 60 * 60 * 1000
+          );
+
+        });
+      }
+
+      console.log(
+        "Guardias que se van a guardar:",
+        todasLasGuardias.length
+      );
+
+      await API.post(
+        "/api/curso",
+        {
+          guardias: todasLasGuardias
+        }
+      );
+
+      await fetchGuardias();
+
+      setMostrarPreview(false);
+
+      Swal.fire({
+        icon: "success",
+        title: "Curso guardado",
+        text: `Se han guardado ${todasLasGuardias.length} guardias correctamente.`
+      });
+
+    } catch (error) {
+
+      console.error("Error al guardar el curso:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: error.response?.data?.message ||
+          "Ha ocurrido un error al guardar las guardias."
+      });
+
+    } finally {
+
+      setGuardandoCurso(false);
+    }
+  };
 
   const espacio = espacios.find(
     e => e.id_espacio.toString() === espacioSeleccionado
@@ -198,6 +477,302 @@ function Guardias() {
     espacio.nombre === "PATIO"
   )
 
+  const organizacionInicial = () => {
+    const fecha = new Date(fechaInicioCurso);
+    const guardias = [];
+
+    for (let dia = 0; dia < 5; dia++) {
+
+      horasInicio.forEach(horaInicio => {
+
+        for (let i = 0; i < 3; i++) {
+
+          guardias.push({
+            fecha: new Date(fecha),
+            hora_inicio: horaInicio,
+            hora_fin: horasFin[horaInicio],
+            id_aula: "",
+            id_espacio: "",
+            dni: ""
+          });
+
+        }
+
+      });
+
+      fecha.setDate(fecha.getDate() + 1);
+    }
+
+    return guardias;
+  };
+
+  const asignarProfesores = (guardias, profesores) => {
+
+    const estado = profesores.map(p => ({
+      ...p,
+      total: 0,
+      dias: new Set()
+    }));
+
+    for (const guardia of guardias) {
+
+      const fecha = guardia.fecha.toDateString();
+
+
+      const candidatos = estado.filter(p => !p.dias.has(fecha));
+
+
+      candidatos.sort((a, b) => a.total - b.total);
+
+      if (candidatos.length === 0) {
+        console.log("No quedan profesores disponibles");
+        continue;
+      }
+
+
+      const minimo = candidatos[0].total;
+      const empatados = candidatos.filter(p => p.total === minimo);
+
+      const profesor =
+        empatados[Math.floor(Math.random() * empatados.length)];
+
+      guardia.dni = profesor.dni;
+      guardia.id_espacio = "4";
+
+      profesor.total++;
+      profesor.dias.add(fecha);
+    }
+
+
+
+    return guardias;
+  }
+
+
+
+
+
+  const deshabilitarAulaYCursoHora = horaInicio === "11:15";
+
+  const cerrarTodos = () => {
+    setMostrarForm(false);
+    setMostrarFormAsignar(false);
+    setMostrarFormInforme(false);
+  }
+  const abrirCrear = () => {
+    if (!mostrarForm) {
+      cerrarTodos();
+      setMostrarForm(true);
+    } else {
+      cerrarTodos();
+    }
+
+  }
+
+  const abrirAsignar = () => {
+    if (!mostrarFormAsignar) {
+      cerrarTodos();
+      setMostrarFormAsignar(true);
+    } else {
+      cerrarTodos();
+    }
+
+  }
+
+  const abrirInformeDia = () => {
+    if (!mostrarFormInforme) {
+      cerrarTodos();
+      setMostrarFormInforme(true);
+    } else {
+      cerrarTodos();
+    }
+
+  }
+
+  useEffect(() => {
+    if (horaInicio === "11:15") {
+      setAulaSeleccionada("");
+      setCurso("");
+      setOpcion("espacios");
+    }
+  }, [horaInicio]);
+
+  {
+    guardandoCurso && (
+      <div className="pantallaCarga">
+
+        <div className="cajaCarga">
+
+          <div className="spinner"></div>
+
+          <h2>Guardando curso...</h2>
+
+          <p>
+            Se están generando las guardias de todas
+            las semanas lectivas.
+          </p>
+
+          <p>
+            No cierres esta ventana.
+          </p>
+
+        </div>
+
+      </div>
+    )
+  }
+
+  const PreviewReparto = ({
+    guardias,
+    profesores,
+    onNuevoReparto,
+    onGuardar
+  }) => {
+
+    return (
+      <div className="modalFondo">
+
+        <div className="modalPreview">
+
+          <div className="modalHeader">
+
+            <h2>Vista previa del reparto</h2>
+
+            <button
+              className="cerrarModal"
+              onClick={() => setMostrarPreview(false)}
+            >
+              Cerrar
+            </button>
+
+          </div>
+
+          <p className="descripcionPreview">
+            Este reparto se utilizará como plantilla
+            para todas las semanas lectivas del curso.
+          </p>
+
+          <div className="contenidoPreview">
+
+            {Object.entries(
+              agruparGuardiasPorDia(
+                guardias
+              )
+            ).map(([fecha, guardiasDia]) => (
+
+              <div
+                className="diaPreview"
+                key={fecha}
+              >
+
+                <h3>{fecha}</h3>
+
+                <table>
+
+                  <thead>
+                    <tr>
+                      <th>Hora</th>
+                      <th>Profesor</th>
+                      <th>Espacio</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {guardiasDia.map(
+                      (guardia, index) => {
+
+                        const profesor =
+                          profesores.find(
+                            p =>
+                              p.dni ===
+                              guardia.dni
+                          );
+
+                        return (
+                          <tr
+                            key={index}
+                          >
+
+                            <td>
+                              {
+                                guardia.hora_inicio
+                              }
+                              {" - "}
+                              {
+                                guardia.hora_fin
+                              }
+                            </td>
+
+                            <td>
+                              {
+                                profesor
+                                  ?.nombre ||
+                                guardia.dni
+                              }
+                            </td>
+
+                            <td>
+                              Pasillo
+                            </td>
+
+                          </tr>
+                        );
+                      })}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            ))}
+
+          </div>
+
+          <div className="modalFooter">
+
+            <button
+              className="btnNuevo"
+              onClick={onNuevoReparto}
+            >
+              Nuevo reparto
+            </button>
+
+            <button
+              className="btnGuardar"
+              onClick={() => onGuardar(guardias)}
+            >
+              Guardar curso completo
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+    );
+  };
+
+  const agruparGuardiasPorDia = (guardias) => {
+
+    const grupos = {};
+
+    guardias.forEach(guardia => {
+
+      const fecha =
+        new Date(guardia.fecha)
+          .toLocaleDateString("es-ES");
+
+      if (!grupos[fecha]) {
+        grupos[fecha] = [];
+      }
+
+      grupos[fecha].push(guardia);
+    });
+
+    return grupos;
+  };
 
   return (
     <div className={styles.body}>
@@ -253,22 +828,53 @@ function Guardias() {
             const esSuya = profesor?.dni === dniEvento;
 
             if (!esAdmin && !esDirector && !esSuya) {
-              alert('Solo puedes acceder a tus guardias');
+              Swal.fire({
+                icon: "warning",
+                title: "Acceso denegado",
+                text: "Solo puedes acceder a tus guardias"
+              });
               return;
             }
 
             if (esAdmin) {
-              const confirmarEditar = window.confirm(
-                "Aceptar = Modificar\nCancelar = Eliminar"
-              );
 
-              if (confirmarEditar) {
-                localStorage.setItem("idGuardia", JSON.stringify(id));
-                navigate("/modificarGuardia");
-              } else {
-                const borrar = window.confirm("¿Eliminar guardia?");
-                if (borrar) deleteGuardia(id);
-              }
+              Swal.fire({
+                title: "¿Qué quieres hacer?",
+                text: "Selecciona una opción para esta guardia",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Modificar",
+                cancelButtonText: "Eliminar",
+                reverseButtons: true
+              }).then((result) => {
+
+                if (result.isConfirmed) {
+
+
+                  localStorage.setItem("idGuardia", JSON.stringify(id));
+                  navigate("/modificarGuardia");
+
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+
+
+                  Swal.fire({
+                    title: "¿Eliminar guardia?",
+                    text: "Esta acción no se puede deshacer.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, eliminar",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#d33"
+                  }).then((confirmacion) => {
+
+                    if (confirmacion.isConfirmed) {
+                      deleteGuardia(id);
+                    }
+
+                  });
+                }
+              });
+
               return;
             }
 
@@ -295,9 +901,10 @@ function Guardias() {
       </div>
       {profesor?.ocupacion === 'DIRECTOR' &&
         <div className={styles.formDiv}>
+
           <ToggleForm
             visible={mostrarFormAsignar}
-            setVisible={setMostrarFormAsignar}
+            setVisible={abrirAsignar}
             textoAbrir="Asignar Curso"
             textoCerrar="Cerrar Formulario"
           />
@@ -356,17 +963,408 @@ function Guardias() {
         <div className={styles.formDiv}>
           <ToggleForm
             visible={mostrarForm}
-            setVisible={setMostrarForm}
+            setVisible={abrirCrear}
             textoAbrir="Crear Guardia"
             textoCerrar="Cerrar Formulario"
           />
 
           <ToggleForm
             visible={mostrarFormAsignar}
-            setVisible={setMostrarFormAsignar}
+            setVisible={abrirAsignar}
             textoAbrir="Asignar Curso"
             textoCerrar="Cerrar Formulario"
           />
+
+          <ToggleForm
+            visible={mostrarFormInforme}
+            setVisible={abrirInformeDia}
+            textoAbrir="Generar informe"
+            textoCerrar="Cerrar Formulario"
+          />
+
+          <button
+            className={styles.button}
+            type="button"
+            onClick={generarPreview}
+            disabled={deshabilitarGenerarReparto()}
+          >
+            Generar reparto
+          </button>
+
+          {mostrarPreview && (
+            <PreviewReparto
+              guardias={guardiasPreview}
+              profesores={profesores}
+              onNuevoReparto={generarPreview}
+              onGuardar={guardarCurso}
+
+            />
+          )}
+
+          {guardandoCurso && (
+            <div className="pantallaCarga">
+              <div className="cajaCarga">
+                <div className="spinner"></div>
+
+                <h2>Guardando curso...</h2>
+
+                <p>
+                  Se están guardando las guardias.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {mostrarFormInforme && (
+            <div className={styles.createForm}>
+              <form onSubmit={generarInforme}>
+                <label>
+                  <input
+                    type="radio"
+                    value="Dia"
+                    checked={opcionInforme === "Dia"}
+                    onChange={(e) => setOpcionInforme(e.target.value)}
+                  />
+                  Dia
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    value="Semana"
+                    checked={opcionInforme === "Semana"}
+                    onChange={(e) => setOpcionInforme(e.target.value)}
+                  />
+                  Semana
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    value="Mes"
+                    checked={opcionInforme === "Mes"}
+                    onChange={(e) => setOpcionInforme(e.target.value)}
+                  />
+                  Mes
+                </label>
+                {opcionInforme === "Dia" && (
+                  <input
+                    className={styles.input}
+                    type="date"
+                    value={fechaInformeDia}
+                    onChange={(e) => setFechaInformeDia(e.target.value)}
+                    required
+                  />
+                )}
+                {opcionInforme === "Semana" && (
+                  <select
+                    className={styles.input}
+                    value={intervaloFecha}
+                    onChange={(e) => setIntervaloFecha(e.target.value)}
+                  >
+                    <option value="">Seleccione una semana</option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-09-15",
+                      fecha_fin: "2025-09-19"
+                    })}>
+                      Semana 1
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-09-22",
+                      fecha_fin: "2025-09-26"
+                    })}>
+                      Semana 2
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-09-29",
+                      fecha_fin: "2025-10-03"
+                    })}>
+                      Semana 3
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-10-06",
+                      fecha_fin: "2025-10-10"
+                    })}>
+                      Semana 4
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-10-13",
+                      fecha_fin: "2025-10-17"
+                    })}>
+                      Semana 5
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-10-20",
+                      fecha_fin: "2025-10-24"
+                    })}>
+                      Semana 6
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-10-27",
+                      fecha_fin: "2025-10-31"
+                    })}>
+                      Semana 7
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-11-03",
+                      fecha_fin: "2025-11-07"
+                    })}>
+                      Semana 8
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-11-10",
+                      fecha_fin: "2025-11-14"
+                    })}>
+                      Semana 9
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-11-17",
+                      fecha_fin: "2025-11-21"
+                    })}>
+                      Semana 10
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-11-24",
+                      fecha_fin: "2025-11-28"
+                    })}>
+                      Semana 11
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-12-01",
+                      fecha_fin: "2025-12-05"
+                    })}>
+                      Semana 12
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-12-08",
+                      fecha_fin: "2025-12-12"
+                    })}>
+                      Semana 13
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-12-15",
+                      fecha_fin: "2025-12-19"
+                    })}>
+                      Semana 14
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-01-05",
+                      fecha_fin: "2026-01-09"
+                    })}>
+                      Semana 15
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-01-12",
+                      fecha_fin: "2026-01-16"
+                    })}>
+                      Semana 16
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-01-19",
+                      fecha_fin: "2026-01-23"
+                    })}>
+                      Semana 17
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-01-26",
+                      fecha_fin: "2026-01-30"
+                    })}>
+                      Semana 18
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-02-02",
+                      fecha_fin: "2026-02-06"
+                    })}>
+                      Semana 19
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-02-09",
+                      fecha_fin: "2026-02-13"
+                    })}>
+                      Semana 20
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-02-16",
+                      fecha_fin: "2026-02-20"
+                    })}>
+                      Semana 21
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-02-23",
+                      fecha_fin: "2026-02-27"
+                    })}>
+                      Semana 22
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-03-02",
+                      fecha_fin: "2026-03-06"
+                    })}>
+                      Semana 23
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-03-09",
+                      fecha_fin: "2026-03-13"
+                    })}>
+                      Semana 24
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-03-16",
+                      fecha_fin: "2026-03-20"
+                    })}>
+                      Semana 25
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-03-23",
+                      fecha_fin: "2026-03-27"
+                    })}>
+                      Semana 26
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-04-06",
+                      fecha_fin: "2026-04-10"
+                    })}>
+                      Semana 27
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-04-13",
+                      fecha_fin: "2026-04-17"
+                    })}>
+                      Semana 28
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-04-20",
+                      fecha_fin: "2026-04-24"
+                    })}>
+                      Semana 29
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-04-27",
+                      fecha_fin: "2026-05-01"
+                    })}>
+                      Semana 30
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-05-04",
+                      fecha_fin: "2026-05-08"
+                    })}>
+                      Semana 31
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-05-11",
+                      fecha_fin: "2026-05-15"
+                    })}>
+                      Semana 32
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-05-18",
+                      fecha_fin: "2026-05-22"
+                    })}>
+                      Semana 33
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-05-25",
+                      fecha_fin: "2026-05-29"
+                    })}>
+                      Semana 34
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-06-01",
+                      fecha_fin: "2026-06-05"
+                    })}>
+                      Semana 35
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-06-08",
+                      fecha_fin: "2026-06-12"
+                    })}>
+                      Semana 36
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-06-15",
+                      fecha_fin: "2026-06-19"
+                    })}>
+                      Semana 37
+                    </option>
+
+                  </select>
+                )}
+                {opcionInforme === "Mes" && (
+                  <select
+                    className={styles.input}
+                    value={intervaloFecha}
+                    onChange={(e) => setIntervaloFecha(e.target.value)}
+                  >
+                    <option value="">Seleccione un Mes</option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-09-01",
+                      fecha_fin: "2025-09-30"
+                    })}>
+                      Septiembre
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-10-01",
+                      fecha_fin: "2025-10-31"
+                    })}>
+                      Octubre
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-11-01",
+                      fecha_fin: "2025-11-30"
+                    })}>
+                      Noviembre
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2025-12-01",
+                      fecha_fin: "2025-12-31"
+                    })}>
+                      Diciembre
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-01-01",
+                      fecha_fin: "2026-01-31"
+                    })}>
+                      Enero
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-02-01",
+                      fecha_fin: "2026-02-29"
+                    })}>
+                      Febrero
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-03-01",
+                      fecha_fin: "2026-03-31"
+                    })}>
+                      Marzo
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-04-01",
+                      fecha_fin: "2026-04-30"
+                    })}>
+                      Abril
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-05-01",
+                      fecha_fin: "2026-05-31"
+                    })}>
+                      Mayo
+                    </option>
+                    <option value={JSON.stringify({
+                      fecha_inicio: "2026-06-01",
+                      fecha_fin: "2026-06-30"
+                    })}>
+                      Junio
+                    </option>
+                  </select>
+                )}
+                <button className={styles.button} type="submit">
+                  Generar Informe {opcionInforme}
+                </button>
+
+
+              </form>
+            </div>
+          )}
 
           {mostrarFormAsignar && (
             <div className={styles.createForm}>
@@ -498,6 +1496,7 @@ function Guardias() {
                         setCurso("");
                       }
                     }}
+                    disabled={deshabilitarAulaYCursoHora}
                   >
                     <option value="">Selecciona un aula</option>
                     {aulas.map((aula) => (
@@ -545,7 +1544,7 @@ function Guardias() {
                   onChange={(e) => {
                     setCurso(e.target.value);
                   }}
-                  disabled={deshabilitarCurso}
+                  disabled={deshabilitarCurso || deshabilitarAulaYCursoHora}
                 >
                   <option value="">Selecciona un curso</option>
                   {aulas.map((aula) => (
@@ -568,7 +1567,7 @@ function Guardias() {
         <LogoutButton />
       </div>
 
-    </div>
+    </div >
   );
 }
 

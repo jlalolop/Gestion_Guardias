@@ -5,7 +5,7 @@ const correoRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 const nombreRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s-]{2,50}$/;
 const XLSX = require("xlsx");
 
-exports.createProfesor = async (dni, nombre, correo, ocupacion) => {
+exports.createProfesor = async (dni, nombre, correo, ocupacion, usuario) => {
 
     if (!dni) {
         throw new Error('El dni es obligatorio');
@@ -34,6 +34,7 @@ exports.createProfesor = async (dni, nombre, correo, ocupacion) => {
     }
     const correoBD = correo.trim().toLowerCase();
 
+
     if (!correoRegex.test(correoBD)) {
         throw new Error('El correo es invalido');
     }
@@ -48,7 +49,7 @@ exports.createProfesor = async (dni, nombre, correo, ocupacion) => {
         throw new Error('El dni ya existe');
     }
 
-    const resultUsuario = await usuariosModel.createUsuario(correoBD, dniBD, ocupacion);
+    const resultUsuario = await usuariosModel.createUsuario(correoBD, dniBD, ocupacion, usuario);
 
     const idUsuario = resultUsuario.insertId;
 
@@ -101,7 +102,7 @@ exports.readProfesor = async (dni) => {
 };
 
 exports.readProfesores = async () => {
-    const sql = 'SELECT * FROM profesores';
+    const sql = 'SELECT p.nombre , p.dni , p.correo , p.id_usuario, u.usuario, p.ocupacion FROM profesores p, usuarios u WHERE p.id_usuario = u.id_usuario';
 
     const [result] = await db.query(sql);
 
@@ -201,12 +202,13 @@ exports.importarProfesores = async (archivo) => {
     const columnas = Object.keys(datos[0]);
 
     const obligatorias = [
-        "dni",
-        "nombre",
-        "correo"
+        "Empleado/a",
+        "DNI/Pasaporte",
+        "Usuario IdEA",
+        "Cuenta Google/Microsoft"
     ];
 
-    
+
 
     for (const columna of obligatorias) {
 
@@ -222,11 +224,21 @@ exports.importarProfesores = async (archivo) => {
 
     for (const profesor of datos) {
         try {
+            const nombreCompleto = profesor["Empleado/a"];
+
+            const partes = nombreCompleto.split(",");
+
+            const apellidos = partes[0].trim();
+            const nombre = partes[1].trim();
+
+            const nombreFormateado = `${nombre} ${apellidos}`;
+
             await exports.createProfesor(
-                profesor.dni,
-                profesor.nombre,
-                profesor.correo,
-                "PROFESOR"
+                profesor["DNI/Pasaporte"],
+                nombreFormateado,
+                profesor["Cuenta Google/Microsoft"],
+                "PROFESOR",
+                profesor["Usuario IdEA"]
             );
 
             profesoresCreados.push(profesor.dni);

@@ -47,7 +47,7 @@ exports.readIncidenciasGuardia = async (idGuardia) => {
     }
     const sql = 'SELECT * FROM incidencias WHERE id_guardia = ?';
 
-    const [result] = await db.query(sql, [idGuardias]);
+    const [result] = await db.query(sql, [idGuardia]);
 
     return result;
     

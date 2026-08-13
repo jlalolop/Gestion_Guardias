@@ -94,23 +94,7 @@ exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = 
         throw new Error('Profesor no encontrado');
     }
 
-    const resultFechaYHora = await exports.readGuardiasFechaYHora(fechaBD, horaInicioBD);
 
-    if (resultFechaYHora.length >= 3) {
-        throw new Error('Ya hay tres guardias asignadas en ese tramo horario');
-    }
-
-    const resultFechaDni = await exports.readGuardiasFechaYDni(fechaBD, dniBD);
-
-    if (resultFechaDni.length >= 1) {
-        throw new Error('El profesor ya tiene asignada una guardia ese dia');
-    }
-
-    const resultSemanaProfesor = await exports.readGuardiasSemanaProfesor(fechaBD, dniBD);
-
-    if (resultSemanaProfesor.length >= 3) {
-        throw new Error('El profesor ya tiene 3 guardias esa semana');
-    }
     if (id_aula) {
         const resultAula = await exports.readGuardiasFechaYHoraAula(id_aula, fechaBD, horaInicioBD);
 
@@ -125,7 +109,7 @@ exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = 
 
     } else {
 
-        const sql = 'INSERT INTO guardias (fecha, hora_inicio, hora_fin, id_aula, id_espacio, dni, curso) VALUES (?,?,?,?,?,?)';
+        const sql = 'INSERT INTO guardias (fecha, hora_inicio, hora_fin, id_aula, id_espacio, dni, curso) VALUES (?,?,?,?,?,?,?)';
 
         const [result] = await db.query(sql, [fechaBD, horaInicioBD, hora_fin, id_aula, id_espacio, dniBD, curso]);
 
@@ -133,6 +117,29 @@ exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = 
 
     }
 
+};
+
+exports.createGuardiasCurso = async (guardias) => {
+
+    const valores = guardias.map(g => [
+        g.fecha,
+        g.hora_inicio,
+        horasFin[g.hora_inicio],
+        g.id_aula || null,
+        g.id_espacio || null,
+        g.dni,
+        g.curso || null
+    ]);
+
+    const sql = `
+        INSERT INTO guardias
+        (fecha, hora_inicio, hora_fin, id_aula, id_espacio, dni, curso)
+        VALUES ?
+    `;
+
+    const [result] = await db.query(sql, [valores]);
+
+    return result;
 };
 
 exports.readGuardias = async () => {
@@ -211,18 +218,6 @@ exports.updateGuardia = async (id, id_aula = null, id_espacio = null, dni, curso
         throw new Error('Profesor no encontrado');
     }
 
-    const resultFechaDni = await exports.readGuardiasFechaYDniUpdate(fechaBD, dniBD, id);
-
-    if (resultFechaDni.length >= 1) {
-        throw new Error('El profesor ya tiene asignada una guardia ese dia');
-    }
-
-    const resultSemanaProfesor = await exports.readGuardiasSemanaProfesorUpdate(fechaBD, dniBD, id);
-
-    if (resultSemanaProfesor.length >= 3) {
-        throw new Error('El profesor ya tiene 3 guardias esa semana');
-    }
-
     if (id_aula) {
 
         const resultAula = await exports.readGuardiasFechaYHoraAulaUpdate(id_aula, fechaBD, horaInicioBD, id);
@@ -263,48 +258,9 @@ exports.deleteGuardia = async (id) => {
     return result;
 };
 
-exports.readGuardiasFechaYHora = async (fecha, hora_inicio) => {
-    const sql = 'SELECT * FROM guardias WHERE fecha = ? AND hora_inicio = ?';
 
-    const [result] = await db.query(sql, [fecha, hora_inicio]);
 
-    return result;
-};
 
-exports.readGuardiasFechaYDni = async (fecha, dni) => {
-
-    const sql = 'SELECT * FROM guardias WHERE fecha = ? AND dni = ?';
-
-    const [result] = await db.query(sql, [fecha, dni]);
-
-    return result;
-};
-
-exports.readGuardiasSemanaProfesor = async (fecha, dni) => {
-    const sql = 'SELECT * FROM guardias WHERE fecha BETWEEN DATE_SUB(?, INTERVAL (DAYOFWEEK(?) - 2) DAY) AND DATE_ADD(?, INTERVAL (6 - DAYOFWEEK(?)) DAY) AND DAYOFWEEK(fecha) BETWEEN 2 AND 6 AND dni = ?';
-
-    const [result] = await db.query(sql, [fecha, fecha, fecha, fecha, dni]);
-
-    return result;
-};
-
-exports.readGuardiasFechaYDniUpdate = async (fecha, dni, id_guardia) => {
-
-    const sql = 'SELECT * FROM guardias WHERE fecha = ? AND dni = ? AND id_guardia != ?';
-
-    const [result] = await db.query(sql, [fecha, dni, id_guardia]);
-
-    return result;
-};
-
-exports.readGuardiasSemanaProfesorUpdate = async (fecha, dni, id_guardia) => {
-
-    const sql = 'SELECT * FROM guardias WHERE fecha BETWEEN DATE_SUB(?, INTERVAL (DAYOFWEEK(?) - 2) DAY) AND DATE_ADD(?, INTERVAL (6 - DAYOFWEEK(?)) DAY) AND DAYOFWEEK(fecha) BETWEEN 2 AND 6 AND dni = ? AND id_guardia != ?';
-
-    const [result] = await db.query(sql, [fecha, fecha, fecha, fecha, dni, id_guardia]);
-
-    return result;
-};
 
 exports.readGuardiasFechaYHoraAula = async (id_aula, fecha, hora_inicio) => {
 
@@ -449,4 +405,103 @@ const obtenerNivel = (curso) => {
     if (curso.includes("BACH")) return 2;
 
     return 1;
+}
+
+exports.obtenerGuardiasDia = async (fecha) => {
+    const fechaBD = fecha.trim();
+
+    if (!fecha || fechaBD === '' || !regexFecha.test(fechaBD)) {
+        throw new Error('La fecha es incorrecta');
+    }
+
+    const fechaDate = new Date(fechaBD);
+    const mismaFecha = (f1, f2) => f1.getFullYear() === f2.getFullYear() &&
+        f1.getMonth() === f2.getMonth() &&
+        f1.getDate() === f2.getDate();
+
+    const esVacaciones = fechasVacaciones.some(f => mismaFecha(f, fechaDate));
+    const esFindeSemana = fechaDate.getDay() === 0 || fechaDate.getDay() === 6;
+    const enPrimerTrimestre = fechaDate >= fechaInicioCurso && fechaDate <= fechaFinPrimerTrimestre;
+    const enSegundoTrimestre = fechaDate >= fechaInicioSegundoTrimestre && fechaDate <= fechaFinSegundoTrimestre;
+    const enTercerTrimestre = fechaDate >= fechaInicioTercerTrimestre && fechaDate <= fechaFinCurso;
+    const esLectivo = enPrimerTrimestre || enSegundoTrimestre || enTercerTrimestre;
+
+    if (!esLectivo || esVacaciones || esFindeSemana) {
+        throw new Error('La fecha proporcionada no es lectiva');
+    }
+
+    const sql = `SELECT
+                TIME_FORMAT(g.hora_inicio, '%H:%i') AS hora_inicio,
+                g.hora_fin,
+                g.fecha,
+                p.nombre,
+                a.curso AS aula,
+                e.nombre AS espacio,
+                GROUP_CONCAT(CONCAT(TIME_FORMAT(i.hora, '%H:%i'), ' - ', i.incidencia) SEPARATOR '\n') AS incidencias
+                FROM guardias g
+                LEFT JOIN profesores p ON g.dni=p.dni
+                LEFT JOIN aulas a ON g.id_aula=a.id_aula
+                LEFT JOIN espacios e ON g.id_espacio=e.id_espacio
+                LEFT JOIN incidencias i ON g.id_guardia=i.id_guardia
+                WHERE g.fecha = ?
+                GROUP BY
+                g.id_guardia,
+                g.hora_inicio,
+                g.hora_fin,
+                g.fecha,
+                p.nombre,
+                a.curso,
+                e.nombre
+                ORDER BY
+                g.fecha,
+                g.hora_inicio`
+    const [result] = await db.query(sql, [fechaBD]);
+
+    return result;
+
+}
+
+exports.obtenerGuardiasPorSemanaMes = async (fechaInicio, fechaFin) => {
+    if (!fechaInicio || !fechaFin) {
+        throw new Error('La fecha de inicio y fin del tramo elegido es obligatoria');
+    }
+    const sql = `SELECT
+                g.hora_inicio,
+                g.hora_fin,
+                g.fecha,
+                p.nombre,
+                a.curso AS aula,
+                e.nombre AS espacio,
+                GROUP_CONCAT(CONCAT(TIME_FORMAT(i.hora, '%H:%i'), ' - ', i.incidencia) SEPARATOR '\n') AS incidencias
+                FROM guardias g
+                LEFT JOIN profesores p ON g.dni=p.dni
+                LEFT JOIN aulas a ON g.id_aula=a.id_aula
+                LEFT JOIN espacios e ON g.id_espacio=e.id_espacio
+                LEFT JOIN incidencias i ON g.id_guardia=i.id_guardia
+                WHERE g.fecha BETWEEN ? AND ?
+                GROUP BY
+                g.id_guardia,
+                g.hora_inicio,
+                g.hora_fin,
+                g.fecha,
+                p.nombre,
+                a.curso,
+                e.nombre
+                ORDER BY
+                g.fecha,
+                g.hora_inicio`;
+
+    const [result] = await db.query(sql, [fechaInicio, fechaFin]);
+
+    console.log(result);
+
+    return result;
+}
+
+exports.obtenerGuardiaParaAutoCompletar = async (fecha, horaInicio, dni) => {
+    const sql = 'SELECT id_guardia FROM guardias WHERE fecha = ? AND hora_inicio = ? AND dni = ?';
+
+    const [result] = await db.query(sql, [fecha, horaInicio, dni]);
+
+    return result[0];
 }

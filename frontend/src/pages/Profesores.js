@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import LogoutButton from "../components/Logout";
 import MenuButton from "../components/menuButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function Profesores() {
     const [profesores, setProfesores] = useState([]);
     const [nombre, setNombre] = useState("");
+    const [apellido, setApellido] = useState("");
     const [dni, setDni] = useState("");
     const [correo, setCorreo] = useState("");
     const [ocupacion, setOcupacion] = useState("");
@@ -18,6 +20,7 @@ function Profesores() {
     const [archivo, setArchivo] = useState(null);
     const user = JSON.parse(localStorage.getItem("user"));
     const profesorRegistrado = JSON.parse(localStorage.getItem("profesor"));
+    const inputArchivoRef = useRef(null);
 
 
 
@@ -45,10 +48,18 @@ function Profesores() {
     const eliminarProfesor = async (dni) => {
         try {
             const res = await API.delete(`/api/profesores/${dni}`);
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Profesor eliminado",
+                text: "El profesor se ha eliminado correctamente"
+            });
             fetchProfesores();
         } catch (error) {
-            console.error(error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -56,21 +67,73 @@ function Profesores() {
         e.preventDefault();
 
         try {
-            const res = await API.post("/api/profesores", {
-                nombre,
-                dni,
-                correo,
-                ocupacion,
+            console.log({
+                nombre: nombre + "" + apellido,
+                dni: dni,
+                correo: correo,
+                ocupacion: ocupacion,
+                usuario: generarUsuario(nombre, apellido, dni)
+            });
+            const res = await API.post("/api/profesor", {
+                nombre: nombre + " " + apellido,
+                dni: dni,
+                correo: correo,
+                ocupacion: ocupacion,
+                usuario: generarUsuario(nombre, apellido, dni)
             });
 
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Profesor creado",
+                text: "El profesor se ha creado correctamente"
+            });
             fetchProfesores();
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            console.error("ERROR COMPLETO:", error);
+            console.error("STATUS:", error.response?.status);
+            console.error("DATA:", error.response?.data);
+            console.error("HEADERS:", error.response?.headers);
+            console.error("MESSAGE:", error.message);
+            console.log("REQUEST:", error.config?.data);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
-    const importarProfesores = async () => {
+    const generarUsuario = (nombre, apellido, dni) => {
+        const limpiarTexto = (texto) => {
+            return texto
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/ñ/g, "n")
+                .replace(/Ñ/g, "n");
+        };
+
+        nombre = limpiarTexto(nombre);
+
+        const partesApellidos = apellido.trim().split(/\s+/);
+
+        const apellido1 = limpiarTexto(partesApellidos[0]);
+        const apellido2 = limpiarTexto(partesApellidos[partesApellidos.length - 1]);
+
+        const inicialNombre = nombre.charAt(0);
+
+        const primerasApellido1 = apellido1.substring(0, 3);
+        const primerasApellido2 = apellido2.substring(0, 3);
+
+        const ultimosNumeros = dni
+            .replace(/\D/g, "")
+            .slice(-3);
+
+        return `${inicialNombre}${primerasApellido1}${primerasApellido2}${ultimosNumeros}`
+            .toLowerCase();
+    }
+
+    const importarProfesores = async (e) => {
+        e.preventDefault();
         try {
             const formData = new FormData();
 
@@ -80,10 +143,22 @@ function Profesores() {
                 "/api/profesores/importar",
                 formData
             );
-
-            alert("Importados: " + res.data.insertados + "\nErrores: " + res.data.errores);
+            Swal.fire({
+                icon: "success",
+                title: "Profesores importados",
+                text: "Los profesores han sido importados correctamente"
+            });
+            fetchProfesores();
+            setArchivo(null);
+            if (inputArchivoRef.current) {
+                inputArchivoRef.current.value = "";
+            }
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
 
 
@@ -101,6 +176,7 @@ function Profesores() {
                                 <th className={styles.cell}>Dni</th>
                                 <th className={styles.cell}>Nombre</th>
                                 <th className={styles.cell}>Correo</th>
+                                <th className={styles.cell}>Usuario</th>
                                 <th className={styles.cell}>Ocupación</th>
                                 <th className={styles.cell}>Acciones</th>
                             </tr>
@@ -115,6 +191,7 @@ function Profesores() {
                                     <td className={styles.cell}>{profesor.dni}</td>
                                     <td className={styles.cell}>{profesor.nombre}</td>
                                     <td className={styles.cell}>{profesor.correo}</td>
+                                    <td className={styles.cell}>{profesor.usuario}</td>
                                     <td className={styles.cell}>{profesor.ocupacion}</td>
                                     <td className={styles.cell}>
                                         <button
@@ -158,6 +235,7 @@ function Profesores() {
                             <input
                                 type="file"
                                 accept=".csv,.xls,.xlsx"
+                                ref={inputArchivoRef}
                                 onChange={(e) => setArchivo(e.target.files[0])}
                             />
                             <button
@@ -175,14 +253,6 @@ function Profesores() {
                         <h2 className={styles.subtitle}>Añadir Profesor</h2>
 
                         <form onSubmit={createProfesor}>
-                            <input
-                                className={styles.input}
-                                type="text"
-                                placeholder="DNI"
-                                value={dni}
-                                onChange={(e) => setDni(e.target.value)}
-                                required
-                            />
 
                             <input
                                 className={styles.input}
@@ -190,6 +260,24 @@ function Profesores() {
                                 placeholder="Nombre"
                                 value={nombre}
                                 onChange={(e) => setNombre(e.target.value)}
+                                required
+                            />
+
+                            <input
+                                className={styles.input}
+                                type="text"
+                                placeholder="Apellido"
+                                value={apellido}
+                                onChange={(e) => setApellido(e.target.value)}
+                                required
+                            />
+
+                            <input
+                                className={styles.input}
+                                type="text"
+                                placeholder="DNI"
+                                value={dni}
+                                onChange={(e) => setDni(e.target.value)}
                                 required
                             />
 
@@ -255,6 +343,7 @@ function Profesores() {
                                 <th className={styles.cell}>Dni</th>
                                 <th className={styles.cell}>Nombre</th>
                                 <th className={styles.cell}>Correo</th>
+                                <th className={styles.cell}>Usuario</th>
                                 <th className={styles.cell}>Ocupación</th>
                             </tr>
                         </thead>
@@ -268,6 +357,7 @@ function Profesores() {
                                     <td className={styles.cell}>{profesor.dni}</td>
                                     <td className={styles.cell}>{profesor.nombre}</td>
                                     <td className={styles.cell}>{profesor.correo}</td>
+                                    <td className={styles.cell}>{profesor.usuario}</td>
                                     <td className={styles.cell}>{profesor.ocupacion}</td>
                                 </tr>
                             ))}

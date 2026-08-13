@@ -6,6 +6,7 @@ import ProfesoresButton from "../components/profesoresButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
 import MenuButton from "../components/menuButton";
+import Swal from "sweetalert2";
 
 function ModificarProfesor() {
     const [mostrarForm, setMostrarForm] = useState(false);
@@ -36,7 +37,7 @@ function ModificarProfesor() {
         if (!user) {
             navigate("/");
         }
-        if(!dni){
+        if (!dni) {
             navigate('/menu')
         }
         if (profesorRegistrado?.ocupacion === 'DIRECTOR' || profesorRegistrado?.ocupacion === 'PROFESOR') {
@@ -56,11 +57,19 @@ function ModificarProfesor() {
                 ocupacion: ocupacion,
             });
 
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Profesor actualizado",
+                text: "El profesor se ha actualizado correctamente"
+            });
             fetchProfesor();
             setMostrarForm(false);
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
     if (user?.rol === 'ADMIN') {

@@ -9,15 +9,17 @@ const espaciosRoutes = require('./routes/espaciosRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
 const profesoresRoutes = require('./routes/profesoresRoutes');
 const incidenciasRoutes = require('./routes/incidenciasRoutes');
+const pdfRoutes = require('./routes/pdfRoutes');
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use('/api', aulasRoutes);
 app.use('/api', guardiasRoutes);
 app.use('/api', espaciosRoutes);
 app.use('/api', usuariosRoutes);
 app.use('/api', profesoresRoutes);
 app.use('/api', incidenciasRoutes);
+app.use('/api', pdfRoutes);
 
 
 app.listen(3000,()=>{

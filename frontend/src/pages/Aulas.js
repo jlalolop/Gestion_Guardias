@@ -5,6 +5,7 @@ import LogoutButton from "../components/Logout";
 import MenuButton from "../components/menuButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function Aulas() {
     const [aulas, setAulas] = useState([]);
@@ -15,7 +16,7 @@ function Aulas() {
     const user = JSON.parse(localStorage.getItem("user"));
     const profesor = JSON.parse(localStorage.getItem("profesor"));
 
-    
+
 
     const fetchAulas = async () => {
         try {
@@ -42,10 +43,20 @@ function Aulas() {
     const eliminarAula = async (idAula) => {
         try {
             const resDelete = await API.delete(`/api/aulas/${idAula}`);
-            alert(resDelete.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Aula eliminada",
+                text: "El aula se ha eliminado correctamente."
+            });
+
             fetchAulas();
+
         } catch (error) {
-            console.error(error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -57,10 +68,19 @@ function Aulas() {
                 curso: curso,
             });
 
-            alert(resCreate.data.message + " Id: " + resCreate.data.id);
+            setCurso("");
+            Swal.fire({
+                icon: "success",
+                title: "Aula creada",
+                text: "El aula se ha creado correctamente."
+            });
             fetchAulas();
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.message);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 

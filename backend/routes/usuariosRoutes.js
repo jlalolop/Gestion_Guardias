@@ -4,15 +4,17 @@ const router = express.Router();
 
 const usuariosController = require('../controllers/usuariosController');
 
-router.post('/usuarios', usuariosController.createUsuario);
+const {verificarToken} = require('../middlewares/auth');
 
-router.get('/usuarios', usuariosController.readUsuarios);
+router.post('/usuarios', verificarToken, usuariosController.createUsuario);
 
-router.put('/usuarios/:id', usuariosController.updateUsuario);
+router.get('/usuarios', verificarToken, usuariosController.readUsuarios);
 
-router.delete('/usuarios/:id', usuariosController.deleteUsuario);
+router.put('/usuarios/:id', verificarToken, usuariosController.updateUsuario);
 
-router.get('/usuarios/:correo', usuariosController.readUsuario);
+router.delete('/usuarios/:id', verificarToken, usuariosController.deleteUsuario);
+
+router.get('/usuarios/:correo', verificarToken, usuariosController.readUsuario);
 
 router.post('/login', usuariosController.login);
 

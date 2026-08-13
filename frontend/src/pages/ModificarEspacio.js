@@ -5,6 +5,7 @@ import LogoutButton from "../components/Logout";
 import EspaciosButton from "../components/espaciosButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function ModificarEspacio() {
     const [espacio, setEspacio] = useState({});
@@ -47,12 +48,20 @@ function ModificarEspacio() {
                 nombre: nombre,
             });
 
-            alert(resUpdate.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Espacio actualizado",
+                text: "El espacio se ha actualizado correctamente"
+            });
             fetchEspacio();
             setMostrarForm(false);
             setNombre("");
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 

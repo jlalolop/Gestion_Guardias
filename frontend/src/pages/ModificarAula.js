@@ -5,6 +5,7 @@ import LogoutButton from "../components/Logout";
 import AulasButton from "../components/aulasButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function ModificarAula() {
     const [mostrarForm, setMostrarForm] = useState(false);
@@ -45,12 +46,20 @@ function ModificarAula() {
                 curso: curso,
             });
 
-            alert(resUpdate.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Aula actualizada",
+                text: "El aula se ha actualizado correctamente"
+            });
             fetchAula();
             setMostrarForm(false);
             setCurso("");
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
     return (

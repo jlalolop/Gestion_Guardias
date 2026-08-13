@@ -5,6 +5,7 @@ import LogoutButton from "../components/Logout";
 import MenuButton from "../components/menuButton";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function Espacios() {
     const [espacios, setEspacios] = useState([]);
@@ -14,7 +15,7 @@ function Espacios() {
 
     const user = JSON.parse(localStorage.getItem("user"));
     const profesor = JSON.parse(localStorage.getItem("profesor"));
-    
+
 
     const fetchEspacios = async () => {
         try {
@@ -41,10 +42,18 @@ function Espacios() {
     const eliminarEspacio = async (idEspacio) => {
         try {
             const resDelete = await API.delete(`/api/espacios/${idEspacio}`);
-            alert(resDelete.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Espacio eliminado",
+                text: "El espacio se ha eliminado correctamente."
+            });
             fetchEspacios();
         } catch (error) {
-            console.error(error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.error
+            });
         }
     };
 
@@ -56,10 +65,19 @@ function Espacios() {
                 nombre: nombre,
             });
 
-            alert(resCreate.data.message + " Id: " + resCreate.data.id);
+            Swal.fire({
+                icon: "success",
+                title: "Espacio creado",
+                text: "El espacio se ha creado correctamente."
+            });
+            setNombre("");
             fetchEspacios();
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.error);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.error
+            });
         }
     };
 

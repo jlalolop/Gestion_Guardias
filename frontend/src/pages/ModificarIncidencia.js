@@ -4,6 +4,7 @@ import API from "../services/api";
 import LogoutButton from "../components/Logout";
 import ToggleForm from "../components/toggleForm";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function ModificarIncidencia() {
     const navigate = useNavigate();
@@ -35,12 +36,20 @@ function ModificarIncidencia() {
                 incidencia: incidenciaForm,
             });
 
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Incidencia actualizada",
+                text: "La incidencia se ha actualizado correctamente"
+            });
             fetchIncidencia();
             setMostrarFormIncidencia(false);
             setIncidenciaForm("");
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.message);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -59,7 +68,7 @@ function ModificarIncidencia() {
         if (!user) {
             navigate("/");
         }
-        if(!idIncidencia){
+        if (!idIncidencia) {
             navigate('/menu');
         }
         fetchIncidencia();

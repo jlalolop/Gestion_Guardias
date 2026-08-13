@@ -2,7 +2,7 @@ const profesoresModel = require('../models/profesoresModel');
 
 exports.createProfesor = async (req, res) => {
     try {
-        const { dni, nombre, correo, ocupacion } = req.body;
+        const { dni, nombre, correo, ocupacion, usuario } = req.body;
 
         if (!dni) {
             return res.status(400).json({ message: 'El dni es obligatorio' });
@@ -20,7 +20,11 @@ exports.createProfesor = async (req, res) => {
             return res.status(400).json({ message: 'La ocupación es obligatoria' });
         }
 
-        const result = await profesoresModel.createProfesor(dni, nombre, correo, ocupacion);
+        if (!usuario) {
+            return res.status(400).json({ message: 'El usuario es obligatorio' });
+        }
+
+        const result = await profesoresModel.createProfesor(dni, nombre, correo, ocupacion, usuario);
 
 
         res.json({
@@ -31,11 +35,15 @@ exports.createProfesor = async (req, res) => {
 
     } catch (err) {
 
+        console.error("ERROR AL CREAR PROFESOR:", err);
+
         if (err.message === 'El dni ya existe') {
             return res.status(409).json({ message: err.message });
         }
 
-        return res.status(500).json(err);
+        return res.status(500).json({
+            message: err.message
+        });
     }
 
 

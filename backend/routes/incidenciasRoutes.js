@@ -4,17 +4,19 @@ const router = express.Router();
 
 const incidenciasController = require('../controllers/incidenciasController');
 
-router.post('/incidencias', incidenciasController.createIncidencia);
+const {verificarToken} = require('../middlewares/auth');
 
-router.get('/incidencias', incidenciasController.readIncidencias);
+router.post('/incidencias', verificarToken, incidenciasController.createIncidencia);
 
-router.get('/incidencias/:id', incidenciasController.readIncidenciasGuardia);
+router.get('/incidencias', verificarToken, incidenciasController.readIncidencias);
 
-router.get('/incidencia/:id', incidenciasController.readIncidencia);
+router.get('/incidencias/:id', verificarToken, incidenciasController.readIncidenciasGuardia);
 
-router.put('/incidencias/:id', incidenciasController.updateIncidencia);
+router.get('/incidencia/:id', verificarToken, incidenciasController.readIncidencia);
 
-router.delete('/incidencias/:id', incidenciasController.deleteIncidencia);
+router.put('/incidencias/:id', verificarToken, incidenciasController.updateIncidencia);
+
+router.delete('/incidencias/:id', verificarToken, incidenciasController.deleteIncidencia);
 
 module.exports = router;
 

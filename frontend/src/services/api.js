@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:3000" // cambia si tu backend usa otro puerto
+  baseURL: "http://localhost:3000" 
 });
 
 API.interceptors.request.use((config) => {

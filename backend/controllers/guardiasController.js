@@ -32,7 +32,7 @@ exports.createGuardia = async (req, res) => {
             hora_inicio,
             id_aula,
             id_espacio,
-            dni, 
+            dni,
             curso
         );
 
@@ -74,6 +74,35 @@ exports.createGuardia = async (req, res) => {
 
     } catch (err) {
         res.status(500).json({ message: err.message });
+    }
+};
+
+exports.createGuardiasCurso = async (req, res) => {
+
+    try {
+
+        const { guardias } = req.body;
+
+        if (!guardias || !Array.isArray(guardias)) {
+            return res.status(400).json({
+                message: "Las guardias no son válidas"
+            });
+        }
+
+        await guardiasModel.createGuardiasCurso(guardias);
+
+        res.json({
+            message: "Curso guardado correctamente",
+            guardias: guardias.length
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
@@ -229,7 +258,26 @@ exports.asignarCursoAutomaticamente = async (req, res) => {
 
         res.status(500).json({ message: err.message });
 
-     }
+    }
 
+
+}
+
+exports.obtenerGuardiaParaAutoCompletar = async (req, res) => {
+    try {
+        const { fecha, horaInicio, dni } = req.query;
+
+        console.log(req.quey);
+        const result = await guardiasModel.obtenerGuardiaParaAutoCompletar(fecha, horaInicio, dni);
+
+        if (!result) {
+            return res.status(404).json({ message: 'Guardia no encontrada' });
+        }
+
+        res.json(result);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 
 }

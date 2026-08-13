@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function Login() {
   const [correo, setCorreo] = useState("");
@@ -24,7 +25,11 @@ function Login() {
       navigate("/menu");
 
     } catch (error) {
-      alert("ERROR!!! " + error.response?.data?.message);
+      Swal.fire({
+        icon: "error",
+        title: "ERROR!!!",
+        text: error.response?.data?.message
+      });
     }
   };
 
@@ -35,8 +40,8 @@ function Login() {
       <form onSubmit={handleLogin} className={styles.createForm}>
         <div>
           <input
-            type="email"
-            placeholder="Correo"
+            type="text"
+            placeholder="Usuario o Correo"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
             className={styles.input}

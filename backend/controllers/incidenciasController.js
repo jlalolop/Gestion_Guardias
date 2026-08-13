@@ -4,6 +4,7 @@ const incidenciasModel = require('../models/incidenciasModel');
 exports.createIncidencia = async (req, res) => {
     try {
         const { hora, id_guardia, incidencia } = req.body;
+        console.log(id_guardia);
 
 
 
@@ -19,7 +20,7 @@ exports.createIncidencia = async (req, res) => {
             return res.status(400).json({ message: 'La incidencia es obligatoria' })
         }
 
-        const result = await incidenciasModel.createIncidencia(hora, id_guardia);
+        const result = await incidenciasModel.createIncidencia(hora, id_guardia, incidencia);
 
         res.json({
             message: 'Incidencia Creada',

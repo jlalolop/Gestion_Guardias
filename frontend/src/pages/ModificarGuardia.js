@@ -5,6 +5,7 @@ import LogoutButton from "../components/Logout";
 import ToggleForm from "../components/toggleForm";
 import GuardiasButton from "../components/guardiasButton";
 import styles from "../components/styles.module.css";
+import Swal from "sweetalert2";
 
 function ModificarGuardia() {
     const [guardia, setGuardia] = useState({});
@@ -20,6 +21,13 @@ function ModificarGuardia() {
     const [profesorSeleccionado, setProfesorSeleccionado] = useState("");
     const [aulaSeleccionada, setAulaSeleccionada] = useState("");
     const [espacioSeleccionado, setEspacioSeleccionado] = useState("");
+    const fechaInicioCurso = new Date('2025-09-15');
+    const fechaFinPrimerTrimestre = new Date('2025-12-19');
+    const fechaInicioSegundoTrimestre = new Date('2026-01-08');
+    const fechaFinSegundoTrimestre = new Date('2026-03-27');
+    const fechaInicioTercerTrimestre = new Date('2026-04-06');
+    const fechaFinCurso = new Date('2026-06-22');
+    const fechasVacaciones = [new Date('2025-10-13'), new Date('2025-12-08'), new Date('2026-03-02'), new Date('2026-05-01')];
 
     const idGuardia = JSON.parse(localStorage.getItem("idGuardia"));
     const navigate = useNavigate();
@@ -35,7 +43,7 @@ function ModificarGuardia() {
         const month = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
 
-        return `${year}-${month}-${day}`;
+        return `${day}-${month}-${year}`;
     };
 
     const formatearHora = (hora) => hora?.slice(0, 5);
@@ -89,16 +97,87 @@ function ModificarGuardia() {
         e.preventDefault();
 
         try {
-            const res = await API.put(`/api/guardias/${idGuardia}`, {
-                dni: profesorSeleccionado,
-                id_aula: opcion === "aulas" ? aulaSeleccionada : null,
-                id_espacio: opcion === "espacios" ? espacioSeleccionado : null,
+            const confirmarActualizacionTodasSemanas = await Swal.fire({
+                title: "Cambiar Guardias hasta fin de Curso",
+                text: "¿Quieres las guardias de esta hora y este dia hasta fin de curso?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí",
+                cancelButtonText: "No",
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6"
             });
 
-            alert(res.data.message);
-            fetchGuardia();
+            if (confirmarActualizacionTodasSemanas.isConfirmed) {
+                let fechaUpdate = new Date(guardia?.fecha);
+                console.log(fechaUpdate.toString());
+                const dniAuto = guardia?.dni;
+                fechaUpdate.setHours(0, 0, 0, 0);
+                fechaFinCurso.setHours(0, 0, 0, 0);
+                while (fechaUpdate < fechaFinCurso) {
+                    const mismaFecha = (f1, f2) => f1.getFullYear() === f2.getFullYear() &&
+                        f1.getMonth() === f2.getMonth() &&
+                        f1.getDate() === f2.getDate();
+
+                    const esVacaciones = fechasVacaciones.some(f => mismaFecha(f, fechaUpdate));
+                    const enPrimerTrimestre = fechaUpdate >= fechaInicioCurso && fechaUpdate <= fechaFinPrimerTrimestre;
+                    const enSegundoTrimestre = fechaUpdate >= fechaInicioSegundoTrimestre && fechaUpdate <= fechaFinSegundoTrimestre;
+                    const enTercerTrimestre = fechaUpdate >= fechaInicioTercerTrimestre && fechaUpdate <= fechaFinCurso;
+                    const esLectivo = enPrimerTrimestre || enSegundoTrimestre || enTercerTrimestre;
+
+                    if (!esLectivo || esVacaciones) {
+                        fechaUpdate.setDate(fechaUpdate.getDate() + 7);
+                        continue;
+                    }
+
+
+                    const fechaString =
+                        `${fechaUpdate.getFullYear()}-${String(fechaUpdate.getMonth() + 1).padStart(2, "0")}-${String(fechaUpdate.getDate()).padStart(2, "0")}`;
+                    console.log(fechaString);
+                    const idGuardiaAuto = await API.get('/api/guardia/autocompletar', {
+                        params: {
+                            fecha: fechaString,
+                            horaInicio: guardia?.hora_inicio,
+                            dni: dniAuto
+                        }
+                    });
+
+                    console.log(idGuardiaAuto);
+
+                    const res = await API.put(`/api/guardias/${idGuardiaAuto.data.id_guardia}`, {
+                        dni: profesorSeleccionado,
+                        id_aula: opcion === "aulas" ? aulaSeleccionada : null,
+                        id_espacio: opcion === "espacios" ? espacioSeleccionado : null,
+                    });
+                    fechaUpdate.setDate(fechaUpdate.getDate() + 7);
+                }
+
+                await Swal.fire({
+                    icon: "success",
+                    title: "Guardias actualizada",
+                    text: "Las guardias hasta fin de curso se han actualizado correctamente"
+                });
+                await fetchGuardia();
+            } else {
+                const res = await API.put(`/api/guardias/${idGuardia}`, {
+                    dni: profesorSeleccionado,
+                    id_aula: opcion === "aulas" ? aulaSeleccionada : null,
+                    id_espacio: opcion === "espacios" ? espacioSeleccionado : null,
+                });
+
+                await Swal.fire({
+                    icon: "success",
+                    title: "Guardia actualizada",
+                    text: "La guardia se ha actualizado correctamente"
+                });
+                fetchGuardia();
+            }
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.message);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -112,13 +191,21 @@ function ModificarGuardia() {
                 incidencia,
             });
 
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Incidencia creada",
+                text: "La incidencia se ha creado correctamente"
+            });
             setHora("");
             setIncidencia("");
             setMostrarFormIncidencia(false);
             fetchIncidencias();
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.message);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -130,10 +217,18 @@ function ModificarGuardia() {
     const deleteIncidencia = async (idIncidencia) => {
         try {
             const res = await API.delete(`/api/incidencias/${idIncidencia}`);
-            alert(res.data.message);
+            Swal.fire({
+                icon: "success",
+                title: "Incidencia eliminada",
+                text: "La incidencia se ha eliminado correctamente"
+            });
             fetchIncidencias();
         } catch (error) {
-            alert("ERROR!!! " + error.response?.data?.message);
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
         }
     };
 
@@ -141,7 +236,7 @@ function ModificarGuardia() {
         if (!user) {
             navigate("/");
         }
-        if(!idGuardia){
+        if (!idGuardia) {
             navigate('/menu');
         }
         if (user?.rol === 'ADMIN') {

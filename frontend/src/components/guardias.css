@@ -17,3 +17,175 @@
     cursor: pointer;
     
 }
+
+.modalFondo {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+.modalPreview {
+    background: white;
+
+    width: 85%;
+    max-width: 1000px;
+    max-height: 90vh;
+
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 25px;
+
+    border-bottom: 1px solid #ddd;
+}
+
+.modalHeader h2 {
+    margin: 0;
+}
+
+.cerrarModal {
+    border: none;
+    background: none;
+
+    font-size: 28px;
+
+    cursor: pointer;
+}
+
+.descripcionPreview {
+    padding: 0 25px;
+
+    color: #666;
+}
+
+.contenidoPreview {
+    padding: 10px 25px 20px;
+
+    overflow-y: auto;
+}
+
+.diaPreview {
+    margin-bottom: 25px;
+}
+
+.diaPreview h3 {
+    margin-bottom: 10px;
+}
+
+.diaPreview table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.diaPreview th,
+.diaPreview td {
+    padding: 8px 12px;
+
+    border: 1px solid #ddd;
+
+    text-align: left;
+}
+
+.diaPreview th {
+    background: #f5f5f5;
+}
+
+.modalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+
+    padding: 20px 25px;
+
+    border-top: 1px solid #ddd;
+}
+
+.btnNuevo,
+.btnGuardar {
+    padding: 10px 18px;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    font-size: 14px;
+}
+
+.btnNuevo {
+    background: #eee;
+}
+
+.btnGuardar {
+    background: #198754;
+    color: white;
+}
+
+.pantallaCarga {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    background: rgba(0, 0, 0, 0.6);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9999;
+}
+
+.cajaCarga {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 350px;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+
+    border: 5px solid #ddd;
+    border-top: 5px solid #333;
+
+    border-radius: 50%;
+
+    margin: 0 auto 20px;
+
+    animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}

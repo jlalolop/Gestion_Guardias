@@ -2,13 +2,13 @@ const db = require('../config/db').promise();
 const { generateSalt, hashPassword, verifyPassword } = require('./passwordPBKDF2');
 const correoRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
-exports.createUsuario = async (correo, password, rol) => {
+exports.createUsuario = async (correo, password, rol, usuario) => {
     if (!correo) {
         throw new Error('El correo es obligatorio');
     }
 
-    const usuario = correo.toLowerCase();
-    if (!correoRegex.test(usuario)) {
+    const correoBD = correo.toLowerCase();
+    if (!correoRegex.test(correoBD)) {
         throw new Error('El formato del correo es invalido');
     }
 
@@ -20,7 +20,7 @@ exports.createUsuario = async (correo, password, rol) => {
         throw new Error('El rol debe de ser uno de estos valores: (ADMIN, PROFESOR)');
     }
 
-    const user = await exports.readUsuario(usuario);
+    const user = await exports.readUsuario(correoBD);
 
     if (user) {
         throw new Error('El usuario ya existe');
@@ -29,9 +29,9 @@ exports.createUsuario = async (correo, password, rol) => {
     const salt = generateSalt();
     const passwordHash = hashPassword(password, salt);
 
-    const sql = 'INSERT INTO usuarios (correo, passwd_hash, rol) VALUES (?,?,?)';
+    const sql = 'INSERT INTO usuarios (correo, passwd_hash, rol, usuario) VALUES (?,?,?,?)';
 
-    const [result] = await db.query(sql, [usuario, passwordHash, rol]);
+    const [result] = await db.query(sql, [correoBD, passwordHash, rol, usuario]);
 
 
     return result;
@@ -108,17 +108,19 @@ exports.readUsuario = async (correo) => {
         throw new Error('El correo es obligatorio');
     }
 
-    const usuario = correo.toLowerCase();
-    if (usuario !== 'admin') {
-
-
-        if (!correoRegex.test(usuario)) {
-            throw new Error('Usuario no encontrado');
-        }
-    }
-
-
     const sql = 'SELECT * FROM usuarios WHERE correo = ?';
+
+    const [result] = await db.query(sql, [correo]);
+
+    return result[0];
+};
+
+exports.readUsuarioUsuario = async (usuario) => {
+    if (!usuario) {
+        throw new Error('El usuario es obligatorio');
+    }
+    
+    const sql = 'SELECT * FROM usuarios WHERE usuario = ?';
 
     const [result] = await db.query(sql, [usuario]);
 
@@ -126,25 +128,49 @@ exports.readUsuario = async (correo) => {
 };
 
 exports.login = async (correo, password) => {
-    const user = await exports.readUsuario(correo);
+    if (correoRegex.test(correo)) {
+        const user = await exports.readUsuario(correo);
 
-    if (!user) {
+        if (!user) {
 
-        throw new Error('El correo o la contraseña son incorrectos');
-    }
+            throw new Error('El usuario o la contraseña son incorrectos');
+        }
 
-    if (!verifyPassword(password, user.passwd_hash)) {
+        if (!verifyPassword(password, user.passwd_hash)) {
 
-        throw new Error('El correo o la contraseña son incorrectos');
+            throw new Error('El usuario o la contraseña son incorrectos');
 
+        } else {
+
+            const result = {
+                id: user.id_usuario,
+                correo: user.correo,
+                rol: user.rol
+            };
+
+            return result;
+        }
     } else {
+        const user = await exports.readUsuarioUsuario(correo);
 
-        const result = {
-            id: user.id_usuario,
-            correo: user.correo,
-            rol: user.rol
-        };
+        if (!user) {
 
-        return result;
+            throw new Error('El usuario o la contraseña son incorrectos');
+        }
+
+        if (!verifyPassword(password, user.passwd_hash)) {
+
+            throw new Error('El usuario o la contraseña son incorrectos');
+
+        } else {
+
+            const result = {
+                id: user.id_usuario,
+                correo: user.correo,
+                rol: user.rol
+            };
+
+            return result;
+        }
     }
 };
