@@ -49,18 +49,21 @@ exports.generarInformeDia = async ({ fecha, guardias }) => {
 
     const browser = await puppeteer.launch();
 
-    const page = await browser.newPage();
+    try {
+        const page = await browser.newPage();
 
-    await page.setContent(html, {
-        waitUntil: "networkidle0"
-    });
+        await page.setContent(html, {
+            waitUntil: "networkidle0"
+        });
 
-    const pdf = await page.pdf({
-        format: "A4",
-        printBackground: true
-    });
+        return await page.pdf({
+            format: "A4",
+            printBackground: true
+        });
 
-    await browser.close();
+    } finally {
+        await browser.close();
+    }
 
     return pdf;
 
@@ -70,7 +73,7 @@ exports.generarInformeSemana = async ({ guardias }) => {
 
     const vacio = "No hubo incidencias";
 
-    
+
     const guardiasPorDia = {};
 
     guardias.forEach(g => {
@@ -87,7 +90,7 @@ exports.generarInformeSemana = async ({ guardias }) => {
 
     let diasHtml = "";
 
-    
+
     Object.entries(guardiasPorDia).forEach(([fecha, guardiasDia]) => {
 
         let filas = "";
@@ -140,18 +143,21 @@ exports.generarInformeSemana = async ({ guardias }) => {
 
     const browser = await puppeteer.launch();
 
-    const page = await browser.newPage();
+    try {
+        const page = await browser.newPage();
 
-    await page.setContent(html, {
-        waitUntil: "networkidle0"
-    });
+        await page.setContent(html, {
+            waitUntil: "networkidle0"
+        });
 
-    const pdf = await page.pdf({
-        format: "A4",
-        printBackground: true
-    });
+        return await page.pdf({
+            format: "A4",
+            printBackground: true
+        });
 
-    await browser.close();
+    } finally {
+        await browser.close();
+    }
 
     return pdf;
 };

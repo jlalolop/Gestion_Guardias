@@ -37,7 +37,7 @@ exports.generarInformeIntervalo = async (req, res) => {
         const { fechaInicio, fechaFin } = req.query;
 
         if(!fechaInicio || !fechaFin){
-            res.status(400).json({
+            return res.status(400).json({
                 message: "Las fechas no llegan."
             })
         }

@@ -21,7 +21,8 @@ app.use('/api', profesoresRoutes);
 app.use('/api', incidenciasRoutes);
 app.use('/api', pdfRoutes);
 
+const PORT = process.env.PORT || 3000;
 
-app.listen(3000,()=>{
-  console.log("Servidor backend en puerto 3000");
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Servidor iniciado en puerto ${PORT}`);
 });
