@@ -22,3 +22,6 @@ Thumbs.db
 #certificados
 backend/config/ca.pem
 
+# Cache de Puppeteer
+backend/.cache/
+
