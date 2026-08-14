@@ -162,7 +162,7 @@ exports.login = async (req, res) => {
         });
 
     } catch (err) {
-        if (err.message === 'El correo o la contraseña son incorrectos') {
+        if (err.message === 'El usuario o la contraseña son incorrectos') {
             return res.status(401).json({ message: err.message });
         }
 
