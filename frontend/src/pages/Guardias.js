@@ -37,8 +37,10 @@ function Guardias() {
   const [intervaloFecha, setIntervaloFecha] = useState("");
   const [guardandoCurso, setGuardandoCurso] = useState(false);
 
-  const [guardiasPreview, setGuardiasPreview] = useState([]);
+  const [tramosPreview, setTramosPreview] = useState([]);
   const [mostrarPreview, setMostrarPreview] = useState(false);
+
+
 
 
 
@@ -66,18 +68,7 @@ function Guardias() {
   const profesor = JSON.parse(localStorage.getItem("profesor"));
 
 
-  const generarPreview = () => {
 
-    let guardias = organizacionInicial();
-
-    guardias = asignarProfesores(
-      guardias,
-      profesores
-    );
-
-    setGuardiasPreview(guardias);
-    setMostrarPreview(true);
-  };
 
 
   const formatearFecha = (fecha) => {
@@ -134,6 +125,10 @@ function Guardias() {
       console.error("Error cargando guardias:", error);
     }
   };
+
+  const deshabilitarGenerarReparto = () => {
+    return eventos.length > 0;
+  }
 
   const fetchAulas = async () => {
     try {
@@ -214,33 +209,135 @@ function Guardias() {
     }
   };
 
-  const guardarGuardia = async (guardia) => {
-    try {
+  const crearOrganizacionInicial = () => {
 
-      const datos = {
-        fecha: formatearFecha(guardia.fecha),
-        hora_inicio: guardia.hora_inicio,
-        dni: guardia.dni,
-        id_aula: guardia.id_aula || null,
-        id_espacio: guardia.id_espacio || null,
-        curso: guardia.curso || null
+    const fecha = new Date(fechaInicioCurso);
+
+    const tramos = [];
+
+    for (let dia = 0; dia < 5; dia++) {
+
+      horasInicio.forEach(horaInicio => {
+
+        tramos.push({
+          fecha: new Date(fecha),
+          hora_inicio: horaInicio,
+          hora_fin: horasFin[horaInicio],
+          profesores: []
+        });
+
+      });
+
+      fecha.setDate(fecha.getDate() + 1);
+    }
+
+    return tramos;
+  };
+
+  const generarPreview = () => {
+
+    const organizacion = crearOrganizacionInicial();
+
+    setTramosPreview(organizacion);
+
+    setMostrarPreview(true);
+  };
+
+  const profesorTieneOtraGuardiaEseDia = (
+    dni,
+    fecha,
+    indiceTramo
+  ) => {
+
+    return tramosPreview.some((tramo, index) => {
+
+      // No comprobamos el propio tramo
+      if (index === indiceTramo) {
+        return false;
+      }
+
+      const mismaFecha =
+        new Date(tramo.fecha).toDateString() ===
+        new Date(fecha).toDateString();
+
+      return (
+        mismaFecha &&
+        tramo.profesores.includes(dni)
+      );
+
+    });
+  };
+
+  const añadirProfesor = (indiceTramo, dni) => {
+
+    if (!dni) {
+      return;
+    }
+
+    const tramo = tramosPreview[indiceTramo];
+
+    const yaTieneGuardia =
+      profesorTieneOtraGuardiaEseDia(
+        dni,
+        tramo.fecha,
+        indiceTramo
+      );
+
+    if (yaTieneGuardia) {
+
+      Swal.fire({
+        icon: "warning",
+        title: "Profesor ya asignado",
+        text: "Este profesor ya tiene una guardia ese día."
+      });
+
+      return;
+    }
+
+    setTramosPreview(prev => {
+
+      const copia = [...prev];
+
+      const profesoresActuales =
+        copia[indiceTramo].profesores;
+
+      // Evitar duplicados
+      if (profesoresActuales.includes(dni)) {
+        return prev;
+      }
+
+      copia[indiceTramo] = {
+        ...copia[indiceTramo],
+
+        profesores: [
+          ...profesoresActuales,
+          dni
+        ]
       };
 
-      console.log("GUARDIA A GUARDAR:", datos);
-
-      await API.post("/api/curso", datos);
-
-      return true;
-
-    } catch (error) {
-
-      console.error("STATUS:", error.response?.status);
-      console.error("RESPUESTA BACKEND:", error.response?.data);
-      console.error("ERROR:", error);
-
-      throw error;
-    }
+      return copia;
+    });
   };
+
+  const eliminarProfesor = (indiceTramo, dni) => {
+
+    setTramosPreview(prev => {
+
+      const copia = [...prev];
+
+      copia[indiceTramo] = {
+        ...copia[indiceTramo],
+
+        profesores:
+          copia[indiceTramo].profesores.filter(
+            profesorDni => profesorDni !== dni
+          )
+      };
+
+      return copia;
+    });
+  };
+
 
   const deleteGuardia = async (idGuardia) => {
     try {
@@ -383,20 +480,23 @@ function Guardias() {
     );
   };
 
-  const deshabilitarGenerarReparto = () => {
-    return eventos?.length > 0;
-  }
 
 
-  const guardarCurso = async (guardias) => {
+
+  const guardarCurso = async (tramos) => {
+
+    console.log("TRAMOS RECIBIDOS:", tramos);
+    console.log("¿Es array?", Array.isArray(tramos));
 
     setGuardandoCurso(true);
 
     try {
 
-      let semana = guardias.map(g => ({
-        ...g,
-        fecha: new Date(g.fecha)
+      // Copiamos los tramos para no modificar el estado de React
+      let semana = tramos.map(tramo => ({
+        ...tramo,
+        fecha: new Date(tramo.fecha),
+        profesores: [...tramo.profesores]
       }));
 
       const todasLasGuardias = [];
@@ -406,33 +506,62 @@ function Guardias() {
         semana[0].fecha < fechaFinCurso
       ) {
 
-        for (const guardia of semana) {
+        // Recorrer cada tramo de la semana
+        for (const tramo of semana) {
 
-          if (esDiaLectivo(guardia.fecha)) {
+          // Comprobar que el día es lectivo
+          if (!esDiaLectivo(tramo.fecha)) {
+            continue;
+          }
+
+          // Crear una guardia por cada profesor seleccionado
+          for (const dni of tramo.profesores) {
 
             todasLasGuardias.push({
-              ...guardia,
-              fecha: formatearFecha(guardia.fecha)
-            });
 
+              fecha: formatearFecha(tramo.fecha),
+
+              hora_inicio: tramo.hora_inicio,
+
+              hora_fin: tramo.hora_fin,
+
+              dni: dni,
+
+              id_aula: null,
+
+              id_espacio: "4",
+
+              curso: curso
+
+            });
           }
         }
 
-        semana.forEach(guardia => {
+        // Pasar toda la semana 7 días hacia adelante
+        semana = semana.map(tramo => ({
 
-          guardia.fecha = new Date(
-            guardia.fecha.getTime() +
+          ...tramo,
+
+          fecha: new Date(
+            tramo.fecha.getTime() +
             7 * 24 * 60 * 60 * 1000
-          );
+          )
 
-        });
+        }));
       }
+
 
       console.log(
         "Guardias que se van a guardar:",
         todasLasGuardias.length
       );
 
+      console.log(
+        todasLasGuardias
+      );
+
+
+      // Enviar todas las guardias al backend
       await API.post(
         "/api/curso",
         {
@@ -440,30 +569,42 @@ function Guardias() {
         }
       );
 
+
+      // Actualizar calendario
       await fetchGuardias();
 
+
+      // Cerrar preview
       setMostrarPreview(false);
 
+
+      // Mensaje de éxito
       Swal.fire({
         icon: "success",
         title: "Curso guardado",
         text: `Se han guardado ${todasLasGuardias.length} guardias correctamente.`
       });
 
+
     } catch (error) {
 
-      console.error("Error al guardar el curso:", error);
+      console.error(
+        "Error al guardar el curso:",
+        error
+      );
 
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: error.response?.data?.message ||
+        text:
+          error.response?.data?.message ||
           "Ha ocurrido un error al guardar las guardias."
       });
 
     } finally {
 
       setGuardandoCurso(false);
+
     }
   };
 
@@ -477,34 +618,6 @@ function Guardias() {
     espacio.nombre === "PATIO"
   )
 
-  const organizacionInicial = () => {
-    const fecha = new Date(fechaInicioCurso);
-    const guardias = [];
-
-    for (let dia = 0; dia < 5; dia++) {
-
-      horasInicio.forEach(horaInicio => {
-
-        for (let i = 0; i < 3; i++) {
-
-          guardias.push({
-            fecha: new Date(fecha),
-            hora_inicio: horaInicio,
-            hora_fin: horasFin[horaInicio],
-            id_aula: "",
-            id_espacio: "",
-            dni: ""
-          });
-
-        }
-
-      });
-
-      fecha.setDate(fecha.getDate() + 1);
-    }
-
-    return guardias;
-  };
 
   const asignarProfesores = (guardias, profesores) => {
 
@@ -623,112 +736,122 @@ function Guardias() {
   }
 
   const PreviewReparto = ({
-    guardias,
+    tramos,
     profesores,
+    añadirProfesor,
+    eliminarProfesor,
+    profesorTieneOtraGuardiaEseDia,
     onNuevoReparto,
     onGuardar
   }) => {
 
+    const [tramoSeleccionado, setTramoSeleccionado] = useState(null);
+    const [busquedaProfesor, setBusquedaProfesor] = useState("");
+
     return (
+
       <div className="modalFondo">
 
         <div className="modalPreview">
 
           <div className="modalHeader">
 
-            <h2>Vista previa del reparto</h2>
+            <h2>
+              Organización semanal
+            </h2>
 
             <button
               className="cerrarModal"
-              onClick={() => setMostrarPreview(false)}
+              onClick={onNuevoReparto}
             >
               Cerrar
             </button>
 
           </div>
 
-          <p className="descripcionPreview">
-            Este reparto se utilizará como plantilla
-            para todas las semanas lectivas del curso.
-          </p>
-
           <div className="contenidoPreview">
 
-            {Object.entries(
-              agruparGuardiasPorDia(
-                guardias
-              )
-            ).map(([fecha, guardiasDia]) => (
+            {tramos.map((tramo, index) => (
 
               <div
-                className="diaPreview"
-                key={fecha}
+                className="tramoPreview"
+                key={index}
               >
 
-                <h3>{fecha}</h3>
+                <div className="tramoHeader">
 
-                <table>
+                  <h3>
+                    {tramo.fecha.toLocaleDateString()}
+                  </h3>
 
-                  <thead>
-                    <tr>
-                      <th>Hora</th>
-                      <th>Profesor</th>
-                      <th>Espacio</th>
-                    </tr>
-                  </thead>
+                  <strong>
+                    {tramo.hora_inicio}
+                    {" - "}
+                    {tramo.hora_fin}
+                  </strong>
 
-                  <tbody>
+                </div>
 
-                    {guardiasDia.map(
-                      (guardia, index) => {
 
-                        const profesor =
-                          profesores.find(
-                            p =>
-                              p.dni ===
-                              guardia.dni
-                          );
+                <div className="profesoresSeleccionados">
 
-                        return (
-                          <tr
-                            key={index}
-                          >
+                  {tramo.profesores.map(dni => {
 
-                            <td>
-                              {
-                                guardia.hora_inicio
-                              }
-                              {" - "}
-                              {
-                                guardia.hora_fin
-                              }
-                            </td>
+                    const profesor =
+                      profesores.find(
+                        p => p.dni === dni
+                      );
 
-                            <td>
-                              {
-                                profesor
-                                  ?.nombre ||
-                                guardia.dni
-                              }
-                            </td>
+                    return (
 
-                            <td>
-                              Pasillo
-                            </td>
+                      <div
+                        className="profesorSeleccionado"
+                        key={dni}
+                      >
 
-                          </tr>
-                        );
-                      })}
+                        <span>
+                          {profesor?.nombre || dni}
+                        </span>
 
-                  </tbody>
+                        <button
+                          onClick={() =>
+                            eliminarProfesor(
+                              index,
+                              dni
+                            )
+                          }
+                        >
+                          ×
+                        </button>
 
-                </table>
+                      </div>
+
+                    );
+
+                  })}
+
+                </div>
+
+
+                <button
+                  className="btnAñadirProfesor"
+                  onClick={() => {
+
+                    setTramoSeleccionado(index);
+
+                    setBusquedaProfesor("");
+
+                  }}
+                >
+                  + Añadir profesor
+                </button>
 
               </div>
 
             ))}
 
           </div>
+
 
           <div className="modalFooter">
 
@@ -741,16 +864,175 @@ function Guardias() {
 
             <button
               className="btnGuardar"
-              onClick={() => onGuardar(guardias)}
+              onClick={onGuardar}
             >
               Guardar curso completo
             </button>
 
           </div>
 
+
+          {/* SELECTOR DE PROFESORES */}
+
+          {tramoSeleccionado !== null && (
+
+            <div className="selectorFondo">
+
+              <div className="selectorProfesores">
+
+                <div className="selectorHeader">
+
+                  <h3>
+                    Seleccionar profesores
+                  </h3>
+
+                  <button
+                    onClick={() =>
+                      setTramoSeleccionado(null)
+                    }
+                  >
+                    ×
+                  </button>
+
+                </div>
+
+
+                <input
+                  type="text"
+                  placeholder="Buscar profesor..."
+                  value={busquedaProfesor}
+                  onChange={e =>
+                    setBusquedaProfesor(
+                      e.target.value
+                    )
+                  }
+                />
+
+
+                <div className="listaProfesores">
+
+                  {profesores
+                    .filter(profesor =>
+                      `${profesor.nombre} ${profesor.dni}`
+                        .toLowerCase()
+                        .includes(
+                          busquedaProfesor.toLowerCase()
+                        )
+                    )
+                    .map(profesor => {
+
+                      const seleccionado =
+                        tramos[
+                          tramoSeleccionado
+                        ]
+                          .profesores
+                          .includes(
+                            profesor.dni
+                          );
+
+
+                      const tieneOtraGuardia =
+                        profesorTieneOtraGuardiaEseDia(
+                          profesor.dni,
+                          tramos[
+                            tramoSeleccionado
+                          ].fecha,
+                          tramoSeleccionado
+                        );
+
+
+                      return (
+
+                        <div
+                          key={profesor.dni}
+
+                          className={
+                            `profesorOpcion ${tieneOtraGuardia
+                              ? "profesorDeshabilitado"
+                              : ""
+                            }`
+                          }
+
+                          onClick={() => {
+
+                            if (
+                              tieneOtraGuardia
+                            ) {
+                              return;
+                            }
+
+                            if (
+                              seleccionado
+                            ) {
+
+                              eliminarProfesor(
+                                tramoSeleccionado,
+                                profesor.dni
+                              );
+
+                            } else {
+
+                              añadirProfesor(
+                                tramoSeleccionado,
+                                profesor.dni
+                              );
+
+                            }
+
+                          }}
+                        >
+
+                          <input
+                            type="checkbox"
+                            checked={
+                              seleccionado
+                            }
+                            disabled={
+                              tieneOtraGuardia
+                            }
+                            readOnly
+                          />
+
+                          <span>
+                            {profesor.nombre}
+                          </span>
+
+                          {tieneOtraGuardia && (
+
+                            <small>
+                              Ya tiene guardia ese día
+                            </small>
+
+                          )}
+
+                        </div>
+
+                      );
+
+                    })}
+
+                </div>
+
+
+                <button
+                  className="btnAceptarProfesores"
+                  onClick={() =>
+                    setTramoSeleccionado(null)
+                  }
+                >
+                  Aceptar
+                </button>
+
+              </div>
+
+            </div>
+
+          )}
+
         </div>
 
       </div>
+
     );
   };
 
@@ -992,13 +1274,22 @@ function Guardias() {
           </button>
 
           {mostrarPreview && (
-            <PreviewReparto
-              guardias={guardiasPreview}
-              profesores={profesores}
-              onNuevoReparto={generarPreview}
-              onGuardar={guardarCurso}
 
+            <PreviewReparto
+              tramos={tramosPreview}
+              profesores={profesores}
+
+              añadirProfesor={añadirProfesor}
+              eliminarProfesor={eliminarProfesor}
+
+              profesorTieneOtraGuardiaEseDia={
+                profesorTieneOtraGuardiaEseDia
+              }
+
+              onNuevoReparto={generarPreview}
+              onGuardar={() => guardarCurso(tramosPreview)}
             />
+
           )}
 
           {guardandoCurso && (
