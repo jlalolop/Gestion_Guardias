@@ -1299,7 +1299,7 @@ function Guardias() {
             onClick={generarPreview}
             disabled={deshabilitarGenerarReparto()}
           >
-            Generar reparto
+            Organizacion Semanal Inicial
           </button>
 
           {mostrarPreview && (
