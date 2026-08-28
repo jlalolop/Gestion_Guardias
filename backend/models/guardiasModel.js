@@ -246,7 +246,8 @@ exports.deleteGuardia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');
     }
-
+    const borrarIncidencias = 'DELETE FROM incidencias WHERE id_guardia = ?';
+    await db.query(borrarIncidencias, [id]);
     const sql = 'DELETE FROM guardias WHERE id_guardia = ?';
 
     const [result] = await db.query(sql, [id]);
@@ -437,7 +438,7 @@ exports.obtenerGuardiasDia = async (fecha) => {
                 p.nombre,
                 a.curso AS aula,
                 e.nombre AS espacio,
-                GROUP_CONCAT(CONCAT(TIME_FORMAT(i.hora, '%H:%i'), ' - ', i.incidencia) SEPARATOR '\n') AS incidencias
+                GROUP_CONCAT(i.incidencia SEPARATOR '\n') AS incidencias
                 FROM guardias g
                 LEFT JOIN profesores p ON g.dni=p.dni
                 LEFT JOIN aulas a ON g.id_aula=a.id_aula
@@ -472,7 +473,7 @@ exports.obtenerGuardiasPorSemanaMes = async (fechaInicio, fechaFin) => {
                 p.nombre,
                 a.curso AS aula,
                 e.nombre AS espacio,
-                GROUP_CONCAT(CONCAT(TIME_FORMAT(i.hora, '%H:%i'), ' - ', i.incidencia) SEPARATOR '\n') AS incidencias
+                GROUP_CONCAT(i.incidencia SEPARATOR '\n') AS incidencias
                 FROM guardias g
                 LEFT JOIN profesores p ON g.dni=p.dni
                 LEFT JOIN aulas a ON g.id_aula=a.id_aula

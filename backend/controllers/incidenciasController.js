@@ -3,14 +3,8 @@ const incidenciasModel = require('../models/incidenciasModel');
 
 exports.createIncidencia = async (req, res) => {
     try {
-        const { hora, id_guardia, incidencia } = req.body;
-        console.log(id_guardia);
+        const { id_guardia, incidencia } = req.body;
 
-
-
-        if (!hora) {
-            return res.status(400).json({ message: 'La hora es obligatoria' });
-        }
 
         if (!id_guardia) {
             return res.status(400).json({ message: 'El id de la guardia es obligatorio' });
@@ -20,7 +14,7 @@ exports.createIncidencia = async (req, res) => {
             return res.status(400).json({ message: 'La incidencia es obligatoria' })
         }
 
-        const result = await incidenciasModel.createIncidencia(hora, id_guardia, incidencia);
+        const result = await incidenciasModel.createIncidencia(id_guardia, incidencia);
 
         res.json({
             message: 'Incidencia Creada',
@@ -34,14 +28,6 @@ exports.createIncidencia = async (req, res) => {
         }
 
         if (err.message === 'Faltan datos obligatorios') {
-            return res.status(400).json({ message: err.message });
-        }
-
-        if (err.message === 'La hora es incorrecta') {
-            return res.status(400).json({ message: err.message });
-        }
-
-        if (err.message === 'La hora esta fuera del tramo horario de la guardia') {
             return res.status(400).json({ message: err.message });
         }
 

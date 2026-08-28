@@ -29,6 +29,17 @@ function ModificarGuardia() {
     const fechaFinCurso = new Date('2026-06-22');
     const fechasVacaciones = [new Date('2025-10-13'), new Date('2025-12-08'), new Date('2026-03-02'), new Date('2026-05-01')];
 
+
+    const tramosHorario = {
+    '08:15': 'Primera Hora',
+    '09:15': 'Segunda Hora',
+    '10:15': 'Tercera Hora',
+    '11:15': 'Recreo',
+    '11:45': 'Cuarta Hora',
+    '12:45': 'Quinta Hora',
+    '13:45': 'Sexta Hora'
+  };
+
     const idGuardia = JSON.parse(localStorage.getItem("idGuardia"));
     const navigate = useNavigate();
 
@@ -186,7 +197,6 @@ function ModificarGuardia() {
 
         try {
             const res = await API.post("/api/incidencias", {
-                hora,
                 id_guardia: idGuardia,
                 incidencia,
             });
@@ -276,8 +286,7 @@ function ModificarGuardia() {
                         <thead className={styles.thead}>
                             <tr>
                                 <th className={styles.cell}>Fecha</th>
-                                <th className={styles.cell}>Inicio</th>
-                                <th className={styles.cell}>Fin</th>
+                                <th className={styles.cell}>Hora</th>
                                 <th className={styles.cell}>Profesor</th>
                                 <th className={styles.cell}>Aula</th>
                                 <th className={styles.cell}>Espacio</th>
@@ -287,8 +296,7 @@ function ModificarGuardia() {
                         <tbody>
                             <tr className={styles.rowHover}>
                                 <td className={styles.cell}>{formatearFecha(guardia?.fecha)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_inicio)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_fin)}</td>
+                                <td className={styles.cell}>{tramosHorario[formatearHora(guardia?.hora_inicio)]}</td>
                                 <td className={styles.cell}>{guardia?.profesor}</td>
                                 <td className={styles.cell}>{guardia?.aula || "-"}</td>
                                 <td className={styles.cell}>{guardia?.espacio || "-"}</td>
@@ -412,8 +420,7 @@ function ModificarGuardia() {
                         <thead className={styles.thead}>
                             <tr>
                                 <th className={styles.cell}>Fecha</th>
-                                <th className={styles.cell}>Inicio</th>
-                                <th className={styles.cell}>Fin</th>
+                                <th className={styles.cell}>Hora</th>
                                 <th className={styles.cell}>Profesor</th>
                                 <th className={styles.cell}>Aula</th>
                                 <th className={styles.cell}>Espacio</th>
@@ -423,8 +430,7 @@ function ModificarGuardia() {
                         <tbody>
                             <tr className={styles.rowHover}>
                                 <td className={styles.cell}>{formatearFecha(guardia?.fecha)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_inicio)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_fin)}</td>
+                                <td className={styles.cell}>{tramosHorario[formatearHora(guardia?.hora_inicio)]}</td>
                                 <td className={styles.cell}>{guardia?.profesor}</td>
                                 <td className={styles.cell}>{guardia?.aula || "-"}</td>
                                 <td className={styles.cell}>{guardia?.espacio || "-"}</td>
@@ -540,7 +546,6 @@ function ModificarGuardia() {
                         <table className={styles.tableElement}>
                             <thead className={styles.thead}>
                                 <tr>
-                                    <th className={styles.cell}>Hora</th>
                                     <th className={styles.cell}>Incidencia</th>
                                     <th className={styles.cell}>Acciones</th>
                                 </tr>
@@ -552,7 +557,6 @@ function ModificarGuardia() {
                                         key={item.id_incidencias}
                                         className={styles.rowHover}
                                     >
-                                        <td className={styles.cell}>{formatearHora(item.hora)}</td>
                                         <td className={styles.cell}>
                                             {item.incidencia}
                                         </td>
@@ -598,15 +602,6 @@ function ModificarGuardia() {
                         <h2 className={styles.subtitle}>Nueva Incidencia</h2>
 
                         <form onSubmit={createIncidencia}>
-                            <input
-                                className={styles.input}
-                                type="time"
-                                value={hora}
-                                onChange={(e) => setHora(e.target.value)}
-                                min={formatearHora(guardia?.hora_inicio)}
-                                max={formatearHora(guardia?.hora_fin)}
-                                required
-                            />
 
                             <textarea
                                 className={styles.input}
@@ -641,8 +636,7 @@ function ModificarGuardia() {
                         <thead className={styles.thead}>
                             <tr>
                                 <th className={styles.cell}>Fecha</th>
-                                <th className={styles.cell}>Inicio</th>
-                                <th className={styles.cell}>Fin</th>
+                                <th className={styles.cell}>Hora</th>
                                 <th className={styles.cell}>Profesor</th>
                                 <th className={styles.cell}>Aula</th>
                                 <th className={styles.cell}>Espacio</th>
@@ -652,8 +646,7 @@ function ModificarGuardia() {
                         <tbody>
                             <tr className={styles.rowHover}>
                                 <td className={styles.cell}>{formatearFecha(guardia?.fecha)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_inicio)}</td>
-                                <td className={styles.cell}>{formatearHora(guardia?.hora_fin)}</td>
+                                <td className={styles.cell}>{tramosHorario[formatearHora(guardia?.hora_inicio)]}</td>
                                 <td className={styles.cell}>{guardia?.profesor}</td>
                                 <td className={styles.cell}>{guardia?.aula || "-"}</td>
                                 <td className={styles.cell}>{guardia?.espacio || "-"}</td>
@@ -768,7 +761,6 @@ function ModificarGuardia() {
                         <table className={styles.tableElement}>
                             <thead className={styles.thead}>
                                 <tr>
-                                    <th className={styles.cell}>Hora</th>
                                     <th className={styles.cell}>Incidencia</th>
                                 </tr>
                             </thead>
@@ -779,7 +771,6 @@ function ModificarGuardia() {
                                         key={item.id_incidencias}
                                         className={styles.rowHover}
                                     >
-                                        <td className={styles.cell}>{formatearHora(item.hora)}</td>
                                         <td className={styles.cell}>
                                             {item.incidencia}
                                         </td>

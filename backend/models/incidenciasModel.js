@@ -2,14 +2,12 @@ const db = require('../config/db').promise();
 const guardiasModel = require('./guardiasModel');
 const regexHora = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-exports.createIncidencia = async (hora, id_guardia, incidencia) => {
+exports.createIncidencia = async (id_guardia, incidencia) => {
     if ((!id_guardia || isNaN(id_guardia)) || (!incidencia || incidencia.trim() === '')) {
         throw new Error('Faltan datos obligatorios');
     }
 
-    if (!hora || hora.trim() === '' || !regexHora.test(hora.trim())) {
-        throw new Error('La hora es incorrecta');
-    }
+    
 
     const guardia = await guardiasModel.readGuardia(id_guardia);
 
@@ -17,24 +15,16 @@ exports.createIncidencia = async (hora, id_guardia, incidencia) => {
         throw new Error('La guardia no existe')
     }
 
-    const horaInicio = new Date(`1970-01-01T${guardia.hora_inicio}`);
-    const horaFin = new Date(`1970-01-01T${guardia.hora_fin}`);
-    const horaDate = new Date(`1970-01-01T${hora.trim()}`);
+    const sql = 'INSERT INTO incidencias (fecha, dni, id_guardia, incidencia) VALUES (?,?,?,?)';
 
-    if (!(horaDate >= horaInicio && horaDate <= horaFin)) {
-            throw new Error('La hora esta fuera del tramo horario de la guardia');
-        }
-
-    const sql = 'INSERT INTO incidencias (fecha, hora, dni, id_guardia, incidencia) VALUES (?,?,?,?,?)';
-
-    const [result] = await db.query(sql, [guardia.fecha, hora.trim(), guardia.dni, id_guardia, incidencia]);
+    const [result] = await db.query(sql, [guardia.fecha, guardia.dni, id_guardia, incidencia]);
 
     return result;
 
 };
 
 exports.readIncidencias = async () => {
-    const sql = 'SELECT i.id_guardia, i.fecha, i.hora, i.incidencia, p.nombre AS profesor, a.curso AS aula, e.nombre AS espacio, g.hora_inicio, g.hora_fin FROM incidencias i JOIN guardias g ON i.id_guardia = g.id_guardia JOIN profesores p ON i.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio ORDER BY g.id_guardia;';
+    const sql = 'SELECT i.id_guardia, i.fecha, i.incidencia, p.nombre AS profesor, a.curso AS aula, e.nombre AS espacio, g.hora_inicio, g.hora_fin FROM incidencias i JOIN guardias g ON i.id_guardia = g.id_guardia JOIN profesores p ON i.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio ORDER BY g.id_guardia;';
 
     const [result] = await db.query(sql);
 

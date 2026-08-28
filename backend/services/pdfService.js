@@ -2,6 +2,16 @@ const puppeteer = require("puppeteer");
 const fs = require("fs");
 const path = require("path");
 const formatearHora = (hora) => hora?.slice(0, 5);
+
+const tramosHorario = {
+    '08:15': 'Primera Hora',
+    '09:15': 'Segunda Hora',
+    '10:15': 'Tercera Hora',
+    '11:15': 'Recreo',
+    '11:45': 'Cuarta Hora',
+    '12:45': 'Quinta Hora',
+    '13:45': 'Sexta Hora'
+};
 const formatearFecha = (fecha) => {
     const d = new Date(fecha);
     const year = d.getFullYear();
@@ -30,7 +40,7 @@ exports.generarInformeDia = async ({ fecha, guardias }) => {
 
         filas += `
             <tr>
-                <td>${formatearHora(g.hora_inicio)} - ${formatearHora(g.hora_fin)}</td>
+                <td>${tramosHorario[formatearHora(g.hora_inicio)]}</td>
                 <td>${g.nombre}</td>
                 <td>${g.aula || g.espacio}</td>
                 <td>${g.incidencias || vacio}</td>

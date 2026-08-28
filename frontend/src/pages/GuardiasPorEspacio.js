@@ -13,6 +13,16 @@ function GuardiasPorEspacio() {
     const user = JSON.parse(localStorage.getItem("user"));
     const profesorRegistrado = JSON.parse(localStorage.getItem("profesor"));
 
+    const tramosHorario = {
+        '08:15': 'Primera Hora',
+        '09:15': 'Segunda Hora',
+        '10:15': 'Tercera Hora',
+        '11:15': 'Recreo',
+        '11:45': 'Cuarta Hora',
+        '12:45': 'Quinta Hora',
+        '13:45': 'Sexta Hora'
+    };
+
     if (!user) {
         navigate("/");
     }
@@ -83,10 +93,8 @@ function GuardiasPorEspacio() {
                         <thead className={styles.thead}>
                             <tr>
                                 <th className={styles.cell}>Fecha</th>
-                                <th className={styles.cell}>Hora Inicio</th>
-                                <th className={styles.cell}>Hora Fin</th>
+                                <th className={styles.cell}>Hora</th>
                                 <th className={styles.cell}>Profesor</th>
-                                <th className={styles.cell}>Aula</th>
                                 <th className={styles.cell}>Espacio</th>
                             </tr>
                         </thead>
@@ -98,10 +106,8 @@ function GuardiasPorEspacio() {
                                     className={`${index % 2 === 0 ? styles.rowEven : ""} ${styles.rowHover}`}
                                 >
                                     <td className={styles.cell}>{formatearFecha(guardia.fecha)}</td>
-                                    <td className={styles.cell}>{formatearHora(guardia.hora_inicio)}</td>
-                                    <td className={styles.cell}>{formatearHora(guardia.hora_fin)}</td>
+                                    <td className={styles.cell}>{tramosHorario[formatearHora(guardia.hora_inicio)]}</td>
                                     <td className={styles.cell}>{guardia.profesor}</td>
-                                    <td className={styles.cell}>{guardia.aula ? guardia.aula : "-"}</td>
                                     <td className={styles.cell}>{guardia.espacio ? guardia.espacio : "-"}</td>
                                 </tr>
                             ))}
@@ -110,7 +116,7 @@ function GuardiasPorEspacio() {
                 </div>
                 <div className={styles.buttons}>
                     <button className={styles.button} onClick={() => navigate('/menuGuardiasDirector')}>Volver al Menu Guardias</button>
-                    <LogoutButton/>
+                    <LogoutButton />
                 </div>
             </div>
         );

@@ -39,6 +39,8 @@ function Guardias() {
 
   const [tramosPreview, setTramosPreview] = useState([]);
   const [mostrarPreview, setMostrarPreview] = useState(false);
+  const [tramoSeleccionado, setTramoSeleccionado] = useState(null);
+  const [busquedaProfesor, setBusquedaProfesor] = useState("");
 
 
 
@@ -62,6 +64,15 @@ function Guardias() {
     '11:45': '12:45',
     '12:45': '13:45',
     '13:45': '14:45'
+  };
+  const tramosHorario = {
+    '08:15': 'Primera Hora',
+    '09:15': 'Segunda Hora',
+    '10:15': 'Tercera Hora',
+    '11:15': 'Recreo',
+    '11:45': 'Cuarta Hora',
+    '12:45': 'Quinta Hora',
+    '13:45': 'Sexta Hora'
   };
 
   const user = JSON.parse(localStorage.getItem("user"));
@@ -112,9 +123,7 @@ function Guardias() {
         extendedProps: {
           profesor: g.profesor,
           lugar: g.aula || g.espacio,
-          hora: `${formatearHora(g.hora_inicio)} - ${formatearHora(
-            g.hora_fin
-          )}`,
+          hora: `${formatearHora(g.hora_inicio)}`,
           dni: g.dni
         },
       }));
@@ -442,6 +451,7 @@ function Guardias() {
     }
   }
 
+
   const esDiaLectivo = (fecha) => {
 
     const diaSemana = fecha.getDay();
@@ -618,6 +628,10 @@ function Guardias() {
     espacio.nombre === "PATIO"
   )
 
+  const cerrarPreview = () => {
+    setMostrarPreview(false);
+  };
+
 
   const asignarProfesores = (guardias, profesores) => {
 
@@ -699,8 +713,8 @@ function Guardias() {
     } else {
       cerrarTodos();
     }
-
   }
+
 
   useEffect(() => {
     if (horaInicio === "11:15") {
@@ -735,6 +749,8 @@ function Guardias() {
     )
   }
 
+  
+
   const PreviewReparto = ({
     tramos,
     profesores,
@@ -742,11 +758,11 @@ function Guardias() {
     eliminarProfesor,
     profesorTieneOtraGuardiaEseDia,
     onNuevoReparto,
-    onGuardar
+    onGuardar,
+    onCerrar
   }) => {
 
-    const [tramoSeleccionado, setTramoSeleccionado] = useState(null);
-    const [busquedaProfesor, setBusquedaProfesor] = useState("");
+
 
     return (
 
@@ -762,7 +778,7 @@ function Guardias() {
 
             <button
               className="cerrarModal"
-              onClick={onNuevoReparto}
+              onClick={onCerrar}
             >
               Cerrar
             </button>
@@ -785,9 +801,8 @@ function Guardias() {
                   </h3>
 
                   <strong>
-                    {tramo.hora_inicio}
-                    {" - "}
-                    {tramo.hora_fin}
+                    {tramosHorario[tramo.hora_inicio]}
+                    
                   </strong>
 
                 </div>
@@ -872,7 +887,7 @@ function Guardias() {
           </div>
 
 
-          {/* SELECTOR DE PROFESORES */}
+          
 
           {tramoSeleccionado !== null && (
 
@@ -882,11 +897,16 @@ function Guardias() {
 
                 <div className="selectorHeader">
 
-                  <h3>
-                    Seleccionar profesores
-                  </h3>
+                  <div>
+                    <h3>
+                      Seleccionar profesores
+                    </h3>
+
+
+                  </div>
 
                   <button
+                    type="button"
                     onClick={() =>
                       setTramoSeleccionado(null)
                     }
@@ -897,17 +917,35 @@ function Guardias() {
                 </div>
 
 
+                {/* BUSCADOR */}
+
                 <input
                   type="text"
                   placeholder="Buscar profesor..."
                   value={busquedaProfesor}
                   onChange={e =>
-                    setBusquedaProfesor(
-                      e.target.value
-                    )
+                    setBusquedaProfesor(e.target.value)
                   }
                 />
 
+
+                {/* CONTADOR */}
+
+                <div className="contadorProfesores">
+
+
+                  {
+                    tramos[
+                      tramoSeleccionado
+                    ].profesores.length
+                  }
+
+                  {" profesores seleccionados"}
+
+                </div>
+
+
+                {/* LISTA */}
 
                 <div className="listaProfesores">
 
@@ -921,22 +959,18 @@ function Guardias() {
                     )
                     .map(profesor => {
 
-                      const seleccionado =
-                        tramos[
-                          tramoSeleccionado
-                        ]
-                          .profesores
-                          .includes(
-                            profesor.dni
-                          );
+                      const tramo =
+                        tramos[tramoSeleccionado];
 
+                      const seleccionado =
+                        tramo.profesores.includes(
+                          profesor.dni
+                        );
 
                       const tieneOtraGuardia =
                         profesorTieneOtraGuardiaEseDia(
                           profesor.dni,
-                          tramos[
-                            tramoSeleccionado
-                          ].fecha,
+                          tramo.fecha,
                           tramoSeleccionado
                         );
 
@@ -950,20 +984,19 @@ function Guardias() {
                             `profesorOpcion ${tieneOtraGuardia
                               ? "profesorDeshabilitado"
                               : ""
+                            } ${seleccionado
+                              ? "profesorSeleccionadoOpcion"
+                              : ""
                             }`
                           }
 
                           onClick={() => {
 
-                            if (
-                              tieneOtraGuardia
-                            ) {
+                            if (tieneOtraGuardia) {
                               return;
                             }
 
-                            if (
-                              seleccionado
-                            ) {
+                            if (seleccionado) {
 
                               eliminarProfesor(
                                 tramoSeleccionado,
@@ -984,18 +1017,15 @@ function Guardias() {
 
                           <input
                             type="checkbox"
-                            checked={
-                              seleccionado
-                            }
-                            disabled={
-                              tieneOtraGuardia
-                            }
+                            checked={seleccionado}
+                            disabled={tieneOtraGuardia}
                             readOnly
                           />
 
                           <span>
                             {profesor.nombre}
                           </span>
+
 
                           {tieneOtraGuardia && (
 
@@ -1014,13 +1044,16 @@ function Guardias() {
                 </div>
 
 
+                {/* BOTÓN ACEPTAR */}
+
                 <button
+                  type="button"
                   className="btnAceptarProfesores"
                   onClick={() =>
                     setTramoSeleccionado(null)
                   }
                 >
-                  Aceptar
+                  Aceptar selección
                 </button>
 
               </div>
@@ -1069,11 +1102,12 @@ function Guardias() {
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          initialView="timeGridDay"
-          weekends={false}
+          initialView="timeGridWeek"
           slotMinTime="08:15:00"
           slotMaxTime="15:00:00"
           slotDuration="00:05:00"
+          weekends={false}
+          slotLabelFormat={() => ""}
           slotEventOverlap={false}
           headerToolbar={{
             left: "prev,next today",
@@ -1092,14 +1126,9 @@ function Guardias() {
                 </div>
                 <div>{nombre}</div>
                 <div>{apellidos}</div>
-                <div>{hora}</div>
+                <div>{tramosHorario[hora]}</div>
               </div>
             );
-          }}
-          eventTimeFormat={{
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
           }}
           eventClick={(info) => {
             const id = info.event.id;
@@ -1210,13 +1239,13 @@ function Guardias() {
                   onChange={(e) => setHoraAsignar(e.target.value)}
                   required
                 >
-                  <option value="">Seleccione una hora de inicio</option>
-                  <option value="08:15">08:15</option>
-                  <option value="09:15">09:15</option>
-                  <option value="10:15">10:15</option>
-                  <option value="11:45">11:45</option>
-                  <option value="12:45">12:45</option>
-                  <option value="13:45">13:45</option>
+                  <option value="">Seleccione una hora</option>
+                  <option value="08:15">{tramosHorario["08:15"]}</option>
+                  <option value="09:15">{tramosHorario["09:15"]}</option>
+                  <option value="10:15">{tramosHorario["10:15"]}</option>
+                  <option value="11:45">{tramosHorario["11:45"]}</option>
+                  <option value="12:45">{tramosHorario["12:45"]}</option>
+                  <option value="13:45">{tramosHorario["13:45"]}</option>
                 </select>
 
                 <select
@@ -1288,6 +1317,7 @@ function Guardias() {
 
               onNuevoReparto={generarPreview}
               onGuardar={() => guardarCurso(tramosPreview)}
+              onCerrar={cerrarPreview}
             />
 
           )}
@@ -1676,13 +1706,13 @@ function Guardias() {
                   onChange={(e) => setHoraAsignar(e.target.value)}
                   required
                 >
-                  <option value="">Seleccione una hora de inicio</option>
-                  <option value="08:15">08:15</option>
-                  <option value="09:15">09:15</option>
-                  <option value="10:15">10:15</option>
-                  <option value="11:45">11:45</option>
-                  <option value="12:45">12:45</option>
-                  <option value="13:45">13:45</option>
+                  <option value="">Seleccione una hora</option>
+                  <option value="08:15">{tramosHorario["08:15"]}</option>
+                  <option value="09:15">{tramosHorario["09:15"]}</option>
+                  <option value="10:15">{tramosHorario["10:15"]}</option>
+                  <option value="11:45">{tramosHorario["11:45"]}</option>
+                  <option value="12:45">{tramosHorario["12:45"]}</option>
+                  <option value="13:45">{tramosHorario["13:45"]}</option>
                 </select>
 
                 <select
@@ -1726,14 +1756,14 @@ function Guardias() {
                   onChange={(e) => setHoraInicio(e.target.value)}
                   required
                 >
-                  <option value="">Seleccione una hora de inicio</option>
-                  <option value="08:15">08:15</option>
-                  <option value="09:15">09:15</option>
-                  <option value="10:15">10:15</option>
-                  <option value="11:15">11:15</option>
-                  <option value="11:45">11:45</option>
-                  <option value="12:45">12:45</option>
-                  <option value="13:45">13:45</option>
+                  <option value="">Seleccione una hora</option>
+                  <option value="08:15">{tramosHorario["08:15"]}</option>
+                  <option value="09:15">{tramosHorario["09:15"]}</option>
+                  <option value="10:15">{tramosHorario["10:15"]}</option>
+                  <option value="11:15">{tramosHorario["11:15"]}</option>
+                  <option value="11:45">{tramosHorario["11:45"]}</option>
+                  <option value="12:45">{tramosHorario["12:45"]}</option>
+                  <option value="13:45">{tramosHorario["13:45"]}</option>
                 </select>
 
                 <select
