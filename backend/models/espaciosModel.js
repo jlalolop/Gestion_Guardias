@@ -56,6 +56,13 @@ exports.deleteEspacio = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id debe ser un numero valido');
     }
+
+    const guardias = await exports.comprobarGuardiasEspacio(id);
+
+    if(guardias.length > 0){
+        
+        throw new Error('El espacio no se puede eliminar. Tiene guardias asignadas');
+    }
     const sql = 'DELETE FROM espacios WHERE id_espacio = ?'
 
     const [result] = await db.query(sql, [id]);
@@ -94,3 +101,11 @@ exports.comprobarEspacioUpdate = async (nombre, id) => {
 
     return result[0];
 };
+
+exports.comprobarGuardiasEspacio = async (id) => {
+    const sql = 'SELECT * FROM guardias WHERE id_espacio = ?';
+
+    const [result] = await db.query(sql, [id]);
+
+    return result;
+}

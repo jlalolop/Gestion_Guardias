@@ -21,8 +21,13 @@ function ModificarIncidencia() {
 
     const fetchIncidencia = async () => {
         try {
+            
             const res = await API.get(`/api/incidencia/${idIncidencia}`);
+            
+
             setIncidencia(res.data);
+            setIncidenciaForm(res.data.incidencia);
+            
         } catch (error) {
             console.error("Error cargando incidencia", error);
         }
@@ -62,7 +67,6 @@ function ModificarIncidencia() {
         return `${year}-${month}-${day}`;
     };
 
-    const formatearHora = (hora) => hora?.slice(0, 5);
 
     useEffect(() => {
         if (!user) {
@@ -83,7 +87,6 @@ function ModificarIncidencia() {
                         <thead className={styles.thead}>
                             <tr>
                                 <th className={styles.cell}>Fecha</th>
-                                <th className={styles.cell}>Hora</th>
                                 <th className={styles.cell}>Incidencia</th>
                             </tr>
                         </thead>
@@ -93,11 +96,6 @@ function ModificarIncidencia() {
                                 <td className={styles.cell}>
                                     {formatearFecha(incidencia?.fecha)}
                                 </td>
-
-                                <td className={styles.cell}>
-                                    {formatearHora(incidencia?.hora)}
-                                </td>
-
                                 <td className={styles.cell}>
                                     {incidencia?.incidencia}
                                 </td>

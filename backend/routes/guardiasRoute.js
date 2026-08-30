@@ -16,6 +16,8 @@ router.get('/guardias/:id', verificarToken, guardiasController.readGuardia);
 
 router.get('/guardia/autocompletar', verificarToken, guardiasController.obtenerGuardiaParaAutoCompletar);
 
+router.get('/puntuacion', verificarToken, guardiasController.consultarPutnuacion);
+
 router.put('/guardias/:id', verificarToken, guardiasController.updateGuardia);
 
 router.put('/asignacion-automatica', verificarToken, guardiasController.asignarCursoAutomaticamente);

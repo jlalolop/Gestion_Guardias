@@ -168,6 +168,12 @@ exports.deleteProfesor = async (req, res) => {
         if (err.message === 'El profesor no existe') {
             return res.status(404).json({ message: err.message });
         }
+
+        if (err.message === 'No se puede eliminar al profesor. Tiene guardias asignadas') {
+            
+            return res.status(409).json({ message: err.message });
+        }
+
         return res.status(500).json(err);
     }
 }

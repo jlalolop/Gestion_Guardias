@@ -143,7 +143,7 @@ exports.readIncidencia = async (req, res) => {
             return res.status(400).json({ message: 'ID inválido' });
         }
 
-        const result = incidenciasModel.readIncidencia(id);
+        const result = await incidenciasModel.readIncidencia(id);
 
         res.json(result);
 

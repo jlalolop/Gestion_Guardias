@@ -96,6 +96,11 @@ exports.deleteAula = async (req, res) => {
             return res.status(404).json({ message: err.message });
         }
 
+        if (err.message === 'El aula no se puede eliminar. Tiene guardias asignadas') {
+            return res.status(409).json({ message: err.message });
+
+        }
+
         res.status(500).json({ message: err.message });
     }
 };

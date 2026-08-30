@@ -85,9 +85,15 @@ exports.deleteEspacio = async (req, res) => {
         });
 
     } catch (err) {
+        
         if (err.message === 'Espacio no encontrado') {
             return res.status(404).json({ message: err.message });
         }
+
+        if (err.message === 'El espacio no se puede eliminar. Tiene guardias asignadas') {
+            return res.status(409).json({ message: err.message });
+        }
+
         return res.status(500).json(err);
     }
 

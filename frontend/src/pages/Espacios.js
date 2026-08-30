@@ -52,7 +52,7 @@ function Espacios() {
             Swal.fire({
                 icon: "error",
                 title: "ERROR!!!",
-                text: error.response?.data?.error
+                text: error.response?.data?.message
             });
         }
     };
@@ -76,7 +76,7 @@ function Espacios() {
             Swal.fire({
                 icon: "error",
                 title: "ERROR!!!",
-                text: error.response?.data?.error
+                text: error.response?.data?.message
             });
         }
     };

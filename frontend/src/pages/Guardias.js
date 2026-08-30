@@ -622,11 +622,7 @@ function Guardias() {
     e => e.id_espacio.toString() === espacioSeleccionado
   );
 
-  const deshabilitarCurso = espacio && (
-    espacio.nombre === "SALA PROFESORES" ||
-    espacio.nombre === "PASILLOS" ||
-    espacio.nombre === "PATIO"
-  )
+  
 
   const cerrarPreview = () => {
     setMostrarPreview(false);
@@ -679,7 +675,7 @@ function Guardias() {
 
 
 
-  const deshabilitarAulaYCursoHora = horaInicio === "11:15";
+  
 
   const cerrarTodos = () => {
     setMostrarForm(false);
@@ -1817,7 +1813,7 @@ function Guardias() {
                         setCurso("");
                       }
                     }}
-                    disabled={deshabilitarAulaYCursoHora}
+                    
                   >
                     <option value="">Selecciona un aula</option>
                     {aulas.map((aula) => (
@@ -1859,21 +1855,6 @@ function Guardias() {
                   </select>
                 )}
                 <br />
-                <select
-                  className={styles.input}
-                  value={curso}
-                  onChange={(e) => {
-                    setCurso(e.target.value);
-                  }}
-                  disabled={deshabilitarCurso || deshabilitarAulaYCursoHora}
-                >
-                  <option value="">Selecciona un curso</option>
-                  {aulas.map((aula) => (
-                    <option key={aula.curso} value={aula.curso}>
-                      {aula.curso}
-                    </option>
-                  ))}
-                </select>
                 <button className={styles.button} type="submit">
                   Crear Guardia
                 </button>

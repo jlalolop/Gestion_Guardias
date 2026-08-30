@@ -57,6 +57,12 @@ exports.deleteAula = async (id) => {
         throw new Error('El id debe ser un número válido');
     }
 
+    const guardias = await exports.comprobarGuardiasAula(id);
+
+    if(guardias.length > 0){
+        throw new Error('El aula no se puede eliminar. Tiene guardias asignadas')
+    }
+
     const sql = 'DELETE FROM aulas WHERE id_aula = ?';
 
     const [result] = await db.query(sql, [id]);
@@ -95,3 +101,11 @@ exports.comprobarAulaUpdate = async (curso, id) => {
 
     return result[0];
 };
+
+exports.comprobarGuardiasAula = async (id) => {
+    const sql = 'SELECT * FROM guardias WHERE id_aula = ?'
+
+    const [result] = await db.query(sql, [id]);
+
+    return result;
+}

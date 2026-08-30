@@ -21,6 +21,7 @@ function ModificarGuardia() {
     const [profesorSeleccionado, setProfesorSeleccionado] = useState("");
     const [aulaSeleccionada, setAulaSeleccionada] = useState("");
     const [espacioSeleccionado, setEspacioSeleccionado] = useState("");
+    const [curso, setCurso] = useState("");
     const fechaInicioCurso = new Date('2025-09-15');
     const fechaFinPrimerTrimestre = new Date('2025-12-19');
     const fechaInicioSegundoTrimestre = new Date('2026-01-08');
@@ -31,14 +32,14 @@ function ModificarGuardia() {
 
 
     const tramosHorario = {
-    '08:15': 'Primera Hora',
-    '09:15': 'Segunda Hora',
-    '10:15': 'Tercera Hora',
-    '11:15': 'Recreo',
-    '11:45': 'Cuarta Hora',
-    '12:45': 'Quinta Hora',
-    '13:45': 'Sexta Hora'
-  };
+        '08:15': 'Primera Hora',
+        '09:15': 'Segunda Hora',
+        '10:15': 'Tercera Hora',
+        '11:15': 'Recreo',
+        '11:45': 'Cuarta Hora',
+        '12:45': 'Quinta Hora',
+        '13:45': 'Sexta Hora'
+    };
 
     const idGuardia = JSON.parse(localStorage.getItem("idGuardia"));
     const navigate = useNavigate();
@@ -56,6 +57,15 @@ function ModificarGuardia() {
 
         return `${day}-${month}-${year}`;
     };
+
+    const formatearFechaBD = (fecha) => {
+        const d = new Date(fecha);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
 
     const formatearHora = (hora) => hora?.slice(0, 5);
 
@@ -159,6 +169,7 @@ function ModificarGuardia() {
                         dni: profesorSeleccionado,
                         id_aula: opcion === "aulas" ? aulaSeleccionada : null,
                         id_espacio: opcion === "espacios" ? espacioSeleccionado : null,
+                        curso: opcion === "aulas" ? curso : null
                     });
                     fechaUpdate.setDate(fechaUpdate.getDate() + 7);
                 }
@@ -174,6 +185,7 @@ function ModificarGuardia() {
                     dni: profesorSeleccionado,
                     id_aula: opcion === "aulas" ? aulaSeleccionada : null,
                     id_espacio: opcion === "espacios" ? espacioSeleccionado : null,
+                    curso: opcion === "aulas" ? curso : null
                 });
 
                 await Swal.fire({
@@ -191,6 +203,60 @@ function ModificarGuardia() {
             });
         }
     };
+
+    const consultarPuntuacion = async (e) => {
+        e.preventDefault();
+        try {
+
+            const res = await API.get("/api/puntuacion", {
+                params: {
+                    fecha: formatearFechaBD(guardia?.fecha),
+                    horaInicio: guardia?.hora_inicio
+                }
+            });
+
+            const profesores = res.data;
+
+            const contenido = profesores.map((profesor, index) => `
+            <div style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                border-bottom: 1px solid #ddd;
+            ">
+                <span>
+                    <strong>${index + 1}. ${profesor.nombre}</strong>
+                </span>
+
+                <span>
+                    ${profesor.puntos} puntos
+                </span>
+            </div>
+        `).join("");
+
+            Swal.fire({
+                title: "Puntuación de profesores",
+                html: `
+                <div style="text-align: left;">
+                    ${contenido}
+                </div>
+            `,
+                icon: "info",
+                confirmButtonText: "Cerrar",
+                width: "500px"
+            });
+
+
+
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "ERROR!!!",
+                text: error.response?.data?.message
+            });
+        }
+    }
 
     const createIncidencia = async (e) => {
         e.preventDefault();
@@ -310,6 +376,12 @@ function ModificarGuardia() {
                         textoAbrir="Modificar Guardia"
                         textoCerrar="Cerrar Formulario"
                     />
+                    <button
+                        className={styles.button}
+                        onClick={consultarPuntuacion}
+                    >
+                        Consultar Puntuacion
+                    </button>
                 </div>
 
                 {mostrarForm && (
@@ -360,8 +432,16 @@ function ModificarGuardia() {
                                     className={styles.input}
                                     value={aulaSeleccionada}
                                     onChange={(e) => {
+                                        const idAula = e.target.value;
                                         setAulaSeleccionada(e.target.value);
                                         setEspacioSeleccionado("");
+                                        const aula = aulas.find(a => a.id_aula.toString() === idAula);
+
+                                        if (aula) {
+                                            setCurso(aula.curso);
+                                        } else {
+                                            setCurso("");
+                                        }
                                     }}
                                 >
                                     <option value="">Selecciona aula</option>
@@ -444,6 +524,12 @@ function ModificarGuardia() {
                         textoAbrir="Modificar Guardia"
                         textoCerrar="Cerrar Formulario"
                     />
+                    <button
+                        className={styles.button}
+                        onClick={consultarPuntuacion}
+                    >
+                        Consultar Puntuacion
+                    </button>
                 </div>
 
                 {mostrarForm && (
@@ -495,8 +581,16 @@ function ModificarGuardia() {
                                     className={styles.input}
                                     value={aulaSeleccionada}
                                     onChange={(e) => {
+                                        const idAula = e.target.value;
                                         setAulaSeleccionada(e.target.value);
                                         setEspacioSeleccionado("");
+                                        const aula = aulas.find(a => a.id_aula.toString() === idAula);
+
+                                        if (aula) {
+                                            setCurso(aula.curso);
+                                        } else {
+                                            setCurso("");
+                                        }
                                     }}
                                 >
                                     <option value="">Selecciona aula</option>
@@ -660,6 +754,12 @@ function ModificarGuardia() {
                         textoAbrir="Modificar Guardia"
                         textoCerrar="Cerrar Formulario"
                     />
+                    <button
+                        className={styles.button}
+                        onClick={consultarPuntuacion}
+                    >
+                        Consultar Puntuacion
+                    </button>
                 </div>
 
                 {mostrarForm && (
@@ -710,8 +810,17 @@ function ModificarGuardia() {
                                     className={styles.input}
                                     value={aulaSeleccionada}
                                     onChange={(e) => {
+                                        const idAula = e.target.value;
                                         setAulaSeleccionada(e.target.value);
                                         setEspacioSeleccionado("");
+
+                                        const aula = aulas.find(a => a.id_aula.toString() === idAula);
+
+                                        if (aula) {
+                                            setCurso(aula.curso);
+                                        } else {
+                                            setCurso("");
+                                        }
                                     }}
                                 >
                                     <option value="">Selecciona aula</option>

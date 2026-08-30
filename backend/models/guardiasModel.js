@@ -506,3 +506,36 @@ exports.obtenerGuardiaParaAutoCompletar = async (fecha, horaInicio, dni) => {
 
     return result[0];
 }
+
+exports.consultarPuntuacion = async (fecha, hora_inicio) => {
+
+    const sql = `SELECT p.dni,
+       pr.nombre,
+       COALESCE(SUM(
+           CASE
+               WHEN g.curso LIKE '%ESO%' THEN 3
+               WHEN g.curso LIKE '%BACH%' THEN 2
+               WHEN g.curso IS NOT NULL THEN 1
+               ELSE 0
+           END
+       ), 0) AS puntos
+FROM (
+    SELECT DISTINCT dni
+    FROM guardias
+    WHERE fecha = ?
+      AND hora_inicio = ?
+) p
+JOIN profesores pr
+    ON p.dni = pr.dni
+LEFT JOIN guardias g
+    ON p.dni = g.dni
+    AND g.fecha <= ?
+GROUP BY p.dni, pr.nombre
+ORDER BY puntos ASC`;
+
+    const [result] = await db.query(sql, [fecha, hora_inicio, fecha]);
+
+    return result;
+
+
+}

@@ -7,11 +7,14 @@ import Swal from "sweetalert2";
 function Login() {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    setCargando(true);
 
     try {
       const res = await API.post("/api/login", {
@@ -25,6 +28,8 @@ function Login() {
       navigate("/menu");
 
     } catch (error) {
+      setCargando(false);
+
       Swal.fire({
         icon: "error",
         title: "ERROR!!!",
@@ -34,6 +39,13 @@ function Login() {
   };
 
   return (
+    <>
+    {cargando && ( 
+      <div className={styles.loadingOverlay}> 
+      <div className={styles.spinner}></div> 
+      <p>Iniciando sesión...</p> 
+      </div> )}
+
     <div className={styles.body}>
       <h2 className={styles.title}>Login</h2>
 
@@ -45,6 +57,7 @@ function Login() {
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
             className={styles.input}
+            disabled={cargando}
           />
         </div>
 
@@ -55,12 +68,20 @@ function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={styles.input}
+            disabled={cargando}
           />
         </div>
 
-        <button type="submit" className={styles.button}>Entrar</button>
+        <button 
+        type="submit" 
+        className={styles.button}
+        disabled={cargando}
+        >
+          {cargando ? "Iniciando sesión..." : "Entrar"}
+        </button>
       </form>
     </div>
+    </>
   );
 }
 

@@ -267,7 +267,7 @@ exports.obtenerGuardiaParaAutoCompletar = async (req, res) => {
     try {
         const { fecha, horaInicio, dni } = req.query;
 
-        console.log(req.quey);
+        
         const result = await guardiasModel.obtenerGuardiaParaAutoCompletar(fecha, horaInicio, dni);
 
         if (!result) {
@@ -280,4 +280,18 @@ exports.obtenerGuardiaParaAutoCompletar = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 
+}
+
+exports.consultarPutnuacion = async (req, res) => {
+    try{
+        
+        const {fecha, horaInicio } = req.query;
+
+        const result = await guardiasModel.consultarPuntuacion(fecha, horaInicio);
+
+        res.json(result);
+
+    }catch(error){
+        res.status(500).json({ message: error.message });
+    }
 }

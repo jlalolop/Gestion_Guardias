@@ -172,6 +172,12 @@ exports.deleteProfesor = async (dni) => {
         throw new Error('El profesor no existe');
     }
 
+    const guardias = await exports.comprobarGuardiasProfesor(dniBD);
+
+    if(guardias.length > 0){
+        throw new Error('No se puede eliminar al profesor. Tiene guardias asignadas');
+    }
+
     const sql = 'DELETE FROM profesores WHERE dni = ?';
 
     const [result] = await db.query(sql, [dniBD]);
@@ -258,4 +264,12 @@ exports.importarProfesores = async (archivo) => {
         errores
     };
 
+}
+
+exports.comprobarGuardiasProfesor = async (dni) => {
+    const sql = 'SELECT * FROM guardias WHERE dni = ?';
+
+    const [result] = await db.query(sql, [dni]);
+
+    return result;
 }
