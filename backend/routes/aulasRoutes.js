@@ -16,5 +16,8 @@ router.put('/aulas/:id', verificarToken, aulaController.updateAula);
 
 router.delete('/aulas/:id', verificarToken, aulaController.deleteAula);
 
+/*
+En este codigo se declaran todas las rutas relacionadas con las aulas, esto se conecta con los metodos del controlador
+*/
 
 module.exports = router;

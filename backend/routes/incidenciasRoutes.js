@@ -18,5 +18,9 @@ router.put('/incidencias/:id', verificarToken, incidenciasController.updateIncid
 
 router.delete('/incidencias/:id', verificarToken, incidenciasController.deleteIncidencia);
 
+/*
+Este codigo es para declara las rutas relacionadas con las incidencias, esto se conecta con los metodos del controlador
+*/
+
 module.exports = router;
 

@@ -24,4 +24,7 @@ router.put('/asignacion-automatica', verificarToken, guardiasController.asignarC
 
 router.delete('/guardias/:id', verificarToken, guardiasController.deleteGuardia);
 
+/*
+Este codigo es para declarar las rutas relacionadas con las guardias, esto se conecta con los metodos del controlador 
+*/
 module.exports = router;

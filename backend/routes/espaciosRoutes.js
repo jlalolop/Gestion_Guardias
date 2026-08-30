@@ -16,4 +16,7 @@ router.put('/espacios/:id', verificarToken, espacioController.updateEspacio);
 
 router.delete('/espacios/:id', verificarToken, espacioController.deleteEspacio);
 
+/*
+En este codigo se declaran todas las rutas relacionadas con los espacios, esto se conecta con los metodos del controlador
+*/
 module.exports = router;

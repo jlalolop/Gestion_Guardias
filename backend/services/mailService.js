@@ -1,13 +1,18 @@
 require("dotenv").config();
 const nodemailer = require("nodemailer");
 
+/*
+En este codigo se crean los correos que se mandan a los profesores relacionados con la creacion o modificacion de las guardias
+
+*/
+
 const formatearFecha = (fecha) => {
     const d = new Date(fecha);
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
 
-    return `${year}-${month}-${day}`;
+    return `${day}/${month}/${year}`;
 };
 
 const formatearHora = (hora) => hora?.slice(0, 5);
@@ -322,5 +327,7 @@ const enviarCorreoGuardiaUpdateProfesorAnterior = async(correo, nombre, fecha, h
         `
     });
 };
+
+
 
 module.exports = { enviarCorreoGuardiaCreate, enviarCorreoGuardiaUpdateProfesorAsignado, enviarCorreoGuardiaUpdateProfesorAnterior };

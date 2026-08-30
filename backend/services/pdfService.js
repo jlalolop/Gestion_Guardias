@@ -3,6 +3,12 @@ const fs = require("fs");
 const path = require("path");
 const formatearHora = (hora) => hora?.slice(0, 5);
 
+/*
+En este codigo se realiza todo lo relacionado con la creacion de los informes, tenemos dos metodos uno que genera el 
+informe para un dia en especifico y otro para generar el informe de un intervalo de tiempo que seria una semana en especifico
+o un mes, se usan las plantillas html que estan en la carpeta templates.
+*/
+
 const tramosHorario = {
     '08:15': 'Primera Hora',
     '09:15': 'Segunda Hora',

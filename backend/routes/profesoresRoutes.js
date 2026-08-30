@@ -22,4 +22,8 @@ router.put('/profesores/:dni', verificarToken, profesoresController.updateProfes
 
 router.delete('/profesores/:dni', verificarToken, profesoresController.deleteProfesor);
 
+/*
+Este codigo es para declarar las rutas relacionadas con los profesores, esto se conecta con los metodos del controlador
+*/
+
 module.exports = router;

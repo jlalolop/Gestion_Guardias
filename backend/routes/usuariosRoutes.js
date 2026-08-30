@@ -18,4 +18,8 @@ router.get('/usuarios/:correo', verificarToken, usuariosController.readUsuario);
 
 router.post('/login', usuariosController.login);
 
+/*
+Este codigo es para declarar las rutas relacionadas con los usuarios, esto se conecta con los metodos del controlador
+*/
+
 module.exports = router;

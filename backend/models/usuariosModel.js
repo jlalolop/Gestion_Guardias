@@ -2,6 +2,11 @@ const db = require('../config/db').promise();
 const { generateSalt, hashPassword, verifyPassword } = require('./passwordPBKDF2');
 const correoRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
+
+/*
+Este metodo se utliza para crear un usuario en la base de datos, antes se validan los datos y se genera el hash de 
+la contraseña
+*/
 exports.createUsuario = async (correo, password, rol, usuario) => {
     if (!correo) {
         throw new Error('El correo es obligatorio');
@@ -38,6 +43,10 @@ exports.createUsuario = async (correo, password, rol, usuario) => {
 
 };
 
+
+/*
+Este metodo se usa para consultar los usuarios de la base de datos
+*/
 exports.readUsuarios = async () => {
     const sql = 'SELECT * FROM usuarios';
 
@@ -46,6 +55,11 @@ exports.readUsuarios = async () => {
     return result;
 };
 
+
+/*
+Este metodo es para actualizar un usuario en la base de datos, pero antes se validan los datos y se genera el hash
+de la contraseña
+*/
 exports.updateUsuario = async (id, correo, password, rol) => {
     if (!id) {
         throw new Error('El id es obligatorio');
@@ -87,6 +101,9 @@ exports.updateUsuario = async (id, correo, password, rol) => {
 
 };
 
+/*
+Este metodo se utiliza para eliminar un usuario de la base de datos
+*/
 exports.deleteUsuario = async (id) => {
     if (!id) {
         throw new Error('El id es obligatorio');
@@ -103,6 +120,10 @@ exports.deleteUsuario = async (id) => {
     return result;
 };
 
+
+/*
+Este metodo es para consultar un usuario en especifico de la base de datos
+*/
 exports.readUsuario = async (correo) => {
     if (!correo) {
         throw new Error('El correo es obligatorio');
@@ -115,6 +136,9 @@ exports.readUsuario = async (correo) => {
     return result[0];
 };
 
+/*
+Este metodo es para consultar un usuario usando el nombre de usuario
+*/
 exports.readUsuarioUsuario = async (usuario) => {
     if (!usuario) {
         throw new Error('El usuario es obligatorio');
@@ -127,6 +151,10 @@ exports.readUsuarioUsuario = async (usuario) => {
     return result[0];
 };
 
+/*
+Este metodo es para consultar si un usuario existe en la base de datos y que la contraseña que se introduce es valida y 
+que es la que tiene asignada el usuario, este metodo se usa para iniciar sesion
+*/
 exports.login = async (correo, password) => {
     if (correoRegex.test(correo)) {
         const user = await exports.readUsuario(correo);
