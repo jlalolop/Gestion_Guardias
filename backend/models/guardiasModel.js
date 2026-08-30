@@ -180,7 +180,7 @@ exports.readGuardia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');
     }
-    const sql = 'SELECT g.id_guardia,g.fecha,g.hora_inicio,g.hora_fin, g.dni,g.id_aula,g.id_espacio,p.nombre AS profesor,a.curso AS aula,e.nombre AS espacio FROM guardias g JOIN profesores p ON g.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio WHERE id_guardia = ?';
+    const sql = 'SELECT g.id_guardia,g.fecha,g.hora_inicio,g.hora_fin, g.dni,g.id_aula,g.id_espacio,p.nombre AS profesor,a.curso AS aula,e.nombre AS espacio, g.curso FROM guardias g JOIN profesores p ON g.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio WHERE id_guardia = ?';
 
     const [result] = await db.query(sql, [id]);
 
