@@ -1,5 +1,9 @@
 const db = require('../config/db').promise();
 
+/* 
+En este metodo realizamos la consulta a la base de datos para crear un espacio pero antes comprobamos que el
+nombre del espacio no sea nulo ni este vacio y que no exista en la base de datos
+*/
 exports.createEspacio = async (nombre) => {
     if (!nombre || nombre.trim() === '') {
         throw new Error('El nombre es obligatorio');
@@ -17,7 +21,9 @@ exports.createEspacio = async (nombre) => {
 
     return result;
 };
-
+/*
+En este metodo realizamos la consulta para obtener los espacios a la base de datos
+ */
 exports.readEspacios = async () => {
     const sql = 'SELECT * FROM espacios';
 
@@ -26,6 +32,8 @@ exports.readEspacios = async () => {
     return result;
 };
 
+/*En este metodo realizamos la consulta para actualizar un espacio pero antes comprobamos que el nombre no se nulo ni venga vacio
+y que el id no sea nulo y que se un numero, tambien comprobamos que el nombre del espacio no exista ya en la base de datos.*/
 exports.updateEspacio = async (nombre, id) => {
     if (!nombre || nombre.trim() === '') {
         throw new Error('El nombre es obligatorio');
@@ -52,6 +60,10 @@ exports.updateEspacio = async (nombre, id) => {
 
 };
 
+/*
+Aqui realizamos la consulta para eliminar un espacio, comprobamos que el id no se nulo y que sea un numero y tambien que
+el espacio no tenga asignada ninguna guardia
+ */
 exports.deleteEspacio = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id debe ser un numero valido');
@@ -74,6 +86,9 @@ exports.deleteEspacio = async (id) => {
     return result;
 };
 
+/*
+Esta función es para obtener un espacio de la base de datos, comprobamos que el id no sea nulo y que sea un numero.
+ */
 exports.readEspacio = async (id) => {
 
     if (!id || isNaN(id)) {
@@ -86,6 +101,9 @@ exports.readEspacio = async (id) => {
     return result[0];
 };
 
+/*
+Este es el metodo que usamos al crear un espacio para comprobar que no exista ya el mismo nombre en la base de datos
+ */
 exports.comprobarEspacio = async (nombre) => {
     const sql = 'SELECT * FROM espacios WHERE nombre = ?';
 
@@ -94,6 +112,10 @@ exports.comprobarEspacio = async (nombre) => {
     return result[0];
 };
 
+/*
+Este es el metodo que usamos al actualizar un espacio para comprobar que no exista ya un espacio con el nombre
+introducido
+ */
 exports.comprobarEspacioUpdate = async (nombre, id) => {
     const sql = 'SELECT * FROM espacios WHERE nombre = ? AND id_espacio != ?';
 
@@ -102,6 +124,9 @@ exports.comprobarEspacioUpdate = async (nombre, id) => {
     return result[0];
 };
 
+/*
+Esta es al función que usamos para consultar si el espacio tiene guardias aignadas
+ */
 exports.comprobarGuardiasEspacio = async (id) => {
     const sql = 'SELECT * FROM guardias WHERE id_espacio = ?';
 

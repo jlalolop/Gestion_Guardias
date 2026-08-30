@@ -1,13 +1,13 @@
 const db = require('../config/db').promise();
 const guardiasModel = require('./guardiasModel');
-const regexHora = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
+/*
+Este metodo es para crear una incidencia en la base de datos pero antes se validan los datos y que la guardia exista
+*/
 exports.createIncidencia = async (id_guardia, incidencia) => {
     if ((!id_guardia || isNaN(id_guardia)) || (!incidencia || incidencia.trim() === '')) {
         throw new Error('Faltan datos obligatorios');
     }
-
-    
 
     const guardia = await guardiasModel.readGuardia(id_guardia);
 
@@ -23,6 +23,9 @@ exports.createIncidencia = async (id_guardia, incidencia) => {
 
 };
 
+/*
+Aqui realizamos la consulta para obtener las incidencias de la base de datos
+*/
 exports.readIncidencias = async () => {
     const sql = 'SELECT i.id_guardia, i.fecha, i.incidencia, p.nombre AS profesor, a.curso AS aula, e.nombre AS espacio, g.hora_inicio, g.hora_fin FROM incidencias i JOIN guardias g ON i.id_guardia = g.id_guardia JOIN profesores p ON i.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio ORDER BY g.id_guardia;';
 
@@ -31,6 +34,10 @@ exports.readIncidencias = async () => {
     return result;
 };
 
+
+/*
+Aqui se realiza la consulta de las incidencias de una guardia
+*/
 exports.readIncidenciasGuardia = async (idGuardia) => {
     if (!idGuardia || isNaN(idGuardia)) {
         throw new Error('El id de la guardia es incorrecto');
@@ -43,6 +50,9 @@ exports.readIncidenciasGuardia = async (idGuardia) => {
     
 };
 
+/*
+Esta funcion es para modificar una incidenciapero antes se validan los datos
+*/
 exports.updateIncidencia = async (id, incidencia) => {
     if ((!id || isNaN(id)) || (!incidencia || incidencia.trim() === '')) {
         throw new Error('Faltan datos obligatorios');
@@ -60,6 +70,9 @@ exports.updateIncidencia = async (id, incidencia) => {
 
 };
 
+/*
+Esta funcion es para borrar una incidencia de la base de datos
+*/
 exports.deleteIncidencia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');
@@ -78,6 +91,9 @@ exports.deleteIncidencia = async (id) => {
     
 };
 
+/*
+Esta funcion es para consultar una incidencia en especifico de la base de datos
+*/
 exports.readIncidencia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');

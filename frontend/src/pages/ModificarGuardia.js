@@ -337,6 +337,7 @@ function ModificarGuardia() {
         if (guardia) {
             setProfesorSeleccionado(guardia.dni || "");
             setAulaSeleccionada(guardia.id_aula || "");
+            setCurso(guardia.curso || "");
             setEspacioSeleccionado(guardia.id_espacio || "");
             setHora(formatearHora(guardia.hora_inicio));
             setOpcion(guardia.id_aula ? "aulas" : "espacios");

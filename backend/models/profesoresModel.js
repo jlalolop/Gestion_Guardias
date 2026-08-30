@@ -5,6 +5,10 @@ const correoRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 const nombreRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s-]{2,50}$/;
 const XLSX = require("xlsx");
 
+/*
+Este metodo es para crear un profesor en la base de datos pero antes de eso validamos los datos y creamos un usuario para 
+vincularselo 
+*/
 exports.createProfesor = async (dni, nombre, correo, ocupacion, usuario) => {
 
     if (!dni) {
@@ -62,6 +66,9 @@ exports.createProfesor = async (dni, nombre, correo, ocupacion, usuario) => {
 
 };
 
+/*
+Este metodo es para consultar el profesor vinculado al usuario que inicia sesión.
+*/
 exports.readProfesorUsuario = async (idUsuario) => {
 
     if (!idUsuario || isNaN(idUsuario)) {
@@ -79,6 +86,9 @@ exports.readProfesorUsuario = async (idUsuario) => {
     return result[0];
 };
 
+/*
+Esta función es para consultar un profesor de la base de datos
+*/
 exports.readProfesor = async (dni) => {
     if (!dni) {
         throw new Error('Profesor no encontrado');
@@ -101,6 +111,9 @@ exports.readProfesor = async (dni) => {
 
 };
 
+/*
+Este metodo es para consultar los profesores de la base de datos
+*/
 exports.readProfesores = async () => {
     const sql = 'SELECT p.nombre , p.dni , p.correo , p.id_usuario, u.usuario, p.ocupacion FROM profesores p, usuarios u WHERE p.id_usuario = u.id_usuario';
 
@@ -109,7 +122,10 @@ exports.readProfesores = async () => {
     return result
 };
 
-
+/*
+Este metodo es para actualizar un profesor en la base de datos, pero antes de esto se validan los datos y se actualiza
+tambien el usuario
+*/
 exports.updateProfesor = async (dni, correo, password, ocupacion) => {
 
     if (!dni) {
@@ -157,6 +173,9 @@ exports.updateProfesor = async (dni, correo, password, ocupacion) => {
 
 };
 
+/*
+Este metodo es para eliminar un profesor de la base de datos pero antes se validan los datos y se elimina tambien el usuario
+*/
 exports.deleteProfesor = async (dni) => {
 
     if (!dni) {
@@ -191,6 +210,10 @@ exports.deleteProfesor = async (dni) => {
     return result;
 };
 
+/*
+Este metodo es para importar profesores desde un archivo .csv o .xlsx, el formato de columna que lee son de un excel exportado
+desde seneca.
+*/
 exports.importarProfesores = async (archivo) => {
 
     const workbook = XLSX.read(archivo.buffer);
@@ -266,6 +289,9 @@ exports.importarProfesores = async (archivo) => {
 
 }
 
+/*
+Este metodo se usa en elminar profesor para comprobar que el profesor no tenga guardias asignadas
+*/
 exports.comprobarGuardiasProfesor = async (dni) => {
     const sql = 'SELECT * FROM guardias WHERE dni = ?';
 

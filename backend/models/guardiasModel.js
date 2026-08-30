@@ -22,7 +22,14 @@ const horasFin = {
     '13:45': '14:45'
 };
 
-
+/* 
+Este es el metodo para crear una guardia en la base de datos, antes de eso se comprueban que los datos recibidos 
+estan en el formato correcto y que no sean nulos, comprobamos que la fecha introducida es lectiva, y tambien comprobamos que 
+la hora introducida es correcta, internamente el programa trabaja con horas pero solamente para que sea mas facil a la hora 
+de asignar las guardias en el calendario, visualmente se ve de otra forma, tambien se realizan comprobaciones como que
+el aula o el espacio seleccionados existan, que el profesor exista y que no haya otra guardia ya a esa hora en el aula 
+introducida.
+*/
 exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = null, dni, curso = null) => {
     const dniBD = dni.trim();
     const fechaBD = fecha.trim();
@@ -94,6 +101,11 @@ exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = 
         throw new Error('Profesor no encontrado');
     }
 
+    const profesorGuardia = await exports.readProfesorFechaYHora(dniBD, fechaBD, horaInicioBD);
+
+    if(profesorGuardia.length > 0){
+        throw new Error("El profesor seleccionado ya tiene una guardia a esa hora");
+    }
 
     if (id_aula) {
         const resultAula = await exports.readGuardiasFechaYHoraAula(id_aula, fechaBD, horaInicioBD);
@@ -119,6 +131,10 @@ exports.createGuardia = async (fecha, hora_inicio, id_aula = null, id_espacio = 
 
 };
 
+/*
+Este es el metodo que se usa para crear todas las guardias del curso, esatas se generan a partir de la organizacion inicial
+en la vista
+ */
 exports.createGuardiasCurso = async (guardias) => {
 
     const valores = guardias.map(g => [
@@ -142,6 +158,10 @@ exports.createGuardiasCurso = async (guardias) => {
     return result;
 };
 
+
+/*
+Esta funcion es para consultar las guardias de la base de datos
+ */
 exports.readGuardias = async () => {
 
     const sql = 'SELECT g.id_guardia,g.fecha,g.hora_inicio,g.hora_fin,g.dni,g.id_aula,g.id_espacio,p.nombre AS profesor,a.curso AS aula,e.nombre AS espacio FROM guardias g JOIN profesores p ON g.dni = p.dni LEFT JOIN aulas a ON g.id_aula = a.id_aula LEFT JOIN espacios e ON g.id_espacio = e.id_espacio';
@@ -153,6 +173,9 @@ exports.readGuardias = async () => {
 
 };
 
+/*
+Este metodo es para consultar una guardia en especifico de la base de datos
+ */
 exports.readGuardia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');
@@ -164,6 +187,8 @@ exports.readGuardia = async (id) => {
     return result[0];
 }
 
+
+/*Este es el metodo que usamos para actualizar una guardia pero antes se realizan las comprobaciones previas  */
 exports.updateGuardia = async (id, id_aula = null, id_espacio = null, dni, curso = null) => {
 
     const dniBD = dni.trim();
@@ -218,6 +243,12 @@ exports.updateGuardia = async (id, id_aula = null, id_espacio = null, dni, curso
         throw new Error('Profesor no encontrado');
     }
 
+    const profesorGuardia = await exports.readProfesorFechaYHoraUpdate(dniBD, fechaBD, horaInicioBD, id);
+
+    if(profesorGuardia.length > 0){
+        throw new Error("El profesor seleccionado ya tiene una guardia a esa hora");
+    }
+
     if (id_aula) {
 
         const resultAula = await exports.readGuardiasFechaYHoraAulaUpdate(id_aula, fechaBD, horaInicioBD, id);
@@ -242,6 +273,10 @@ exports.updateGuardia = async (id, id_aula = null, id_espacio = null, dni, curso
     }
 };
 
+/*
+Este metodo es para eliminar una guardia de la base de datos, antes de eliminar una guardia se eliminan las incidencias
+que tenga asignadas.
+ */
 exports.deleteGuardia = async (id) => {
     if (!id || isNaN(id)) {
         throw new Error('El id es obligatorio');
@@ -262,7 +297,9 @@ exports.deleteGuardia = async (id) => {
 
 
 
-
+/*
+Este metodo es el que usamos en el crear guardia para comprobar que un aula no tenga una guardia asignada
+ */
 exports.readGuardiasFechaYHoraAula = async (id_aula, fecha, hora_inicio) => {
 
     const sql = 'SELECT * FROM guardias WHERE fecha = ? AND hora_inicio = ? AND id_aula = ?';
@@ -272,6 +309,9 @@ exports.readGuardiasFechaYHoraAula = async (id_aula, fecha, hora_inicio) => {
     return result;
 };
 
+/*
+Este es el metodo que usamos al actualizar para comprobar que no haya otra guardia con el mismo aula
+ */
 exports.readGuardiasFechaYHoraAulaUpdate = async (id_aula, fecha, hora_inicio, id_guardia) => {
 
     const sql = 'SELECT * FROM guardias WHERE fecha = ? AND hora_inicio = ? AND id_aula = ? AND id_guardia != ?';
@@ -281,8 +321,36 @@ exports.readGuardiasFechaYHoraAulaUpdate = async (id_aula, fecha, hora_inicio, i
     return result;
 };
 
+/*
+Este metodo lo utlizamos para comprobar que el profesor no tiene guardias a la hora que se desea crear una guardia asignada a el
 
+*/
+exports.readProfesorFechaYHora = async (dni, fecha, hora_inicio) => {
+    const sql = 'SELECT * FROM guardias WHERE fecha = ? AND hora_inicio = ? AND dni = ?';
 
+    const [result] = await db.query(sql, [fecha, hora_inicio, dni]);
+
+    return result
+}
+
+/*
+Este metodo se utiliza para comprobar que un profesor no tiene guardias cuando se intente asiganr a una guardia
+al actualizarla
+*/
+exports.readProfesorFechaYHoraUpdate = async (dni, fecha, hora_inicio, id_guardia) => {
+    const sql = 'SELECT * FROM guardias WHERE fecha = ? AND hora_inicio = ? AND dni = ? AND id_guardia != ?';
+
+    const [result] = await db.query(sql, [fecha, hora_inicio, dni, id_guardia]);
+
+    return result
+}
+/*
+En este metodo realizamo la asignacion automatica de un curso, primero validamos los datos necesarios, despues realizamos 
+una consulta para calcular los puntos de cada profesor de ese grupo, los puntos dependen de las guardias que hayan realizado
+hasta ese dia, de la dificultad de esta, a la que le hemos dado 3 puntos a las guardias en la ESO, 2 puntos en Bachillerato
+y 1 un punto en guardias en grados, 0 puntos si son guardias en espacios. despues tendriamos un algoritmo que busca el profesor 
+con menos puntos y tambien comprueba que no tenga un curso asignado mas facil que el que se va asignar.
+ */
 exports.asignarCursoAutomaticamente = async (fecha, hora_inicio, curso) => {
     console.log(`fecha ${fecha}----hora ${hora_inicio}`);
     const fechaBD = fecha.trim();
@@ -390,6 +458,11 @@ exports.asignarCursoAutomaticamente = async (fecha, hora_inicio, curso) => {
     return asignaciones;
 }
 
+
+/*
+Este metodo lo usamos en el metodo de asignar curso automaticamente para comprobar el curso que tiene asignado el profesor 
+correspondiente
+*/
 exports.seleccionarCursoProfesorFechaHora = async (fecha, hora) => {
 
     const sql = 'SELECT curso, dni, id_guardia FROM guardias WHERE hora_inicio = ? AND fecha = ?'
@@ -400,6 +473,11 @@ exports.seleccionarCursoProfesorFechaHora = async (fecha, hora) => {
 
 }
 
+
+/*
+Este metodo tambien lo usamos en asignar curso automaticamente y es para obtener la puntuacion del curso que vamos a asignar 
+o del que tenga asignado el profesor para realizar las comparaciones
+*/
 const obtenerNivel = (curso) => {
     if (curso.includes("ESO")) return 3;
 
@@ -408,6 +486,10 @@ const obtenerNivel = (curso) => {
     return 1;
 }
 
+/*
+Este metodo es para obtener las guardias de una dia para realizar el informe del dia introducido, por eso se valida la fecha
+por que esta se envia desde un formulario
+*/
 exports.obtenerGuardiasDia = async (fecha) => {
     const fechaBD = fecha.trim();
 
@@ -462,6 +544,10 @@ exports.obtenerGuardiasDia = async (fecha) => {
 
 }
 
+/*
+En este metodo se obtienen las guardias del tramo introducio que es o una semana en concreto o un mes, aqui no se valida 
+la fecha porque no se introduce desde un form, si no que se elige una opcion y nosotros damos las fechas ya validadas
+*/
 exports.obtenerGuardiasPorSemanaMes = async (fechaInicio, fechaFin) => {
     if (!fechaInicio || !fechaFin) {
         throw new Error('La fecha de inicio y fin del tramo elegido es obligatoria');
@@ -499,6 +585,9 @@ exports.obtenerGuardiasPorSemanaMes = async (fechaInicio, fechaFin) => {
     return result;
 }
 
+/*
+Este metodo se usa para ir consultando las guardias cuando se autocompletan las guardias hasta final de curso al modificarlas
+*/
 exports.obtenerGuardiaParaAutoCompletar = async (fecha, horaInicio, dni) => {
     const sql = 'SELECT id_guardia FROM guardias WHERE fecha = ? AND hora_inicio = ? AND dni = ?';
 
@@ -507,6 +596,9 @@ exports.obtenerGuardiaParaAutoCompletar = async (fecha, horaInicio, dni) => {
     return result[0];
 }
 
+/*
+Este metodo es para consultar la puntuacion cuando queremos asignar un curso manualmente
+*/
 exports.consultarPuntuacion = async (fecha, hora_inicio) => {
 
     const sql = `SELECT p.dni,

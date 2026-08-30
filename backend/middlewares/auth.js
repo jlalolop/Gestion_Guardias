@@ -6,6 +6,10 @@ if (!SECRET_KEY) {
     throw new Error("JWT_SECRET no está definido en .env");
 }
 
+
+/*
+En este metodo comprobamos que el token generado al iniciar sesion existe y es valido.
+ */
 exports.verificarToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
 
@@ -24,17 +28,5 @@ exports.verificarToken = (req, res, next) => {
     }
 };
 
-exports.permitirRoles = (...rolesPermitidos) => {
-    return (req, res, next) => {
-        if (!req.user) {
-            return res.status(401).json({ error: "No autenticado" });
-        }
 
-        if (!rolesPermitidos.includes(req.user.rol)) {
-            return res.status(403).json({ error: "Acceso denegado" });
-        } 
-
-        next();
-    };
-};
 

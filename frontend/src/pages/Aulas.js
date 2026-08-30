@@ -8,6 +8,7 @@ import styles from "../components/styles.module.css";
 import Swal from "sweetalert2";
 
 function Aulas() {
+    
     const [aulas, setAulas] = useState([]);
     const [curso, setCurso] = useState("");
     const navigate = useNavigate();

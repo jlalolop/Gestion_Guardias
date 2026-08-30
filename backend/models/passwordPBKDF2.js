@@ -4,6 +4,10 @@ const ITERATIONS = 65536;
 const KEY_LENGTH = 32; 
 const DIGEST = 'sha256';
 
+/*
+En este codigo realizamos todo lo relacionado con las verificacion de las contraseña o la creacion de los hash para
+guardarlos en la base de datos, utilizamos la libreria crypto, usando el algoritmo PBKDF2.
+*/
 
 function generateSalt() {
     return crypto.randomBytes(16); 

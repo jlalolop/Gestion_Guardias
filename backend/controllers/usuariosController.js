@@ -2,6 +2,9 @@ const usuariosModel = require('../models/usuariosModel');
 const jwt = require('jsonwebtoken');
 const SECRET_KEY = process.env.JWT_SECRET;
 
+/*
+
+ */
 exports.createUsuario = async (req, res) => {
     try {
         const { correo, password, rol } = req.body;
