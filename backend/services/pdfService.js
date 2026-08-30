@@ -169,5 +169,4 @@ exports.generarInformeSemana = async ({ guardias }) => {
         await browser.close();
     }
 
-    return pdf;
 };

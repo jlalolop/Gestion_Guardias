@@ -1,5 +1,10 @@
 const profesoresModel = require('../models/profesoresModel');
 
+/*
+Este metodo es para llamar a la funcion de crear un profesor del modelo, comprobamos que los datos para crear un
+profesor no sean nulos, mantenemos un control sobre los posibles tipos de errores y mandamos un mensaje de 
+confirmacion si crea correctamente el profesor
+ */
 exports.createProfesor = async (req, res) => {
     try {
         const { dni, nombre, correo, ocupacion, usuario } = req.body;
@@ -49,6 +54,11 @@ exports.createProfesor = async (req, res) => {
 
 };
 
+/*
+Este metodo es para leer un profesor al iniciar sesion, se llama a la funcion de leer un profesor con el 
+id del usuario del modelo, se comprueba que el id no sea nulo, se mantiene un control sobre el posible tipo de errores,
+y se devuelve en un json
+ */
 exports.readProfesorUsuario = async (req, res) => {
 
     try {
@@ -74,7 +84,10 @@ exports.readProfesorUsuario = async (req, res) => {
     }
 };
 
-
+/*
+Este metodo es para un leer un profesor llamando a la funcion de leer un profesor del modelo, se comprueba que el dni 
+no sea nulo, se mantiene un control de los posibles tipos de errores, y se envian los datos del profesor en un json
+ */
 exports.readProfesor = async (req, res) => {
 
     try {
@@ -98,6 +111,9 @@ exports.readProfesor = async (req, res) => {
 
 };
 
+/*
+En este metodo llamamos a la funcion de leer los profesores del modelo y se devuelven en un json
+ */
 exports.readProfesores = async (req, res) => {
     try {
 
@@ -112,6 +128,10 @@ exports.readProfesores = async (req, res) => {
     }
 };
 
+/*
+Este metodo es para actualiar los datos de un profesor, se comprueba que los datos no son nulos, se llama a la funcion
+del modelo con los parametros necesarios, se mantiene un control sobre los errores y se devuelve un mensaje de confirmacion
+ */
 exports.updateProfesor = async (req, res) => {
     try {
         const { correo, password, ocupacion } = req.body;
@@ -150,7 +170,11 @@ exports.updateProfesor = async (req, res) => {
 
 
 };
+/*
+Este metodo es para eliminar un profesor, se comprueba que el dni no sea nulo, se llama a la funcion del modelo,
+mantenemos un control sobre los errores, y mandamos un mensaje de confirmación 
 
+ */
 exports.deleteProfesor = async (req, res) => {
     try {
         const { dni } = req.params;
@@ -178,6 +202,10 @@ exports.deleteProfesor = async (req, res) => {
     }
 }
 
+/*
+Este metodo es para importar profesores desde un archivo .csv o .xslx, se comprueba que el archivo no sea nulo, se llama
+a la funcion del modelo y se envia un json con los profesores insetados y los errores
+ */
 exports.importarProfesores = async (req, res) => {
 
     try {

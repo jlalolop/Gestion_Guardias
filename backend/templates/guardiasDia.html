@@ -1,15 +1,57 @@
 <html>
+
 <head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .dia {
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+    </style>
     <title>Informe Guardia</title>
+
 </head>
-<h1>Informe de guardias</h1>
+<section class="dia">
+    <h1>Informe de guardias</h1>
 
-<p>{{FECHA}}</p>
+    <h2>{{FECHA}}</h2>
 
-<table>
+    <table>
+        <thead>
+            <tr>
+                <th>Hora</th>
+                <th>Profesor</th>
+                <th>Aula/Espacio</th>
+                <th>Incidencias</th>
+            </tr>
+        </thead>
 
-    {{FILAS}}
+        {{FILAS}}
 
-</table>
+    </table>
+</section>
 
 </html>

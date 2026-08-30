@@ -30,7 +30,7 @@ function GuardiasPorAula() {
         const month = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
 
-        return `${year}-${month}-${day}`;
+        return `${day}/${month}/${year}`;
     };
 
     const formatearHora = (hora) => hora?.slice(0, 5);

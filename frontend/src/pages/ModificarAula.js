@@ -116,8 +116,8 @@ function ModificarAula() {
             )}
 
             <div className={styles.buttons}>
-                <LogoutButton />
                 <AulasButton texto="Volver al Menu de Aulas" />
+                <LogoutButton />
             </div>
         </div>
     );

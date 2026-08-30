@@ -1,5 +1,9 @@
 const espacioModel = require('../models/espaciosModel');
-
+/*
+Este metodo es para llamar el metodo de crear un espacio del modelo, antes de esto
+que el nombre del espacio no sea nulo, tambien mantenemos un control sobre el tipo del error. Una vex se complete 
+la creación se envia un json con el mensaje de espacio creado y el id asignado
+ */
 exports.createEspacio = async (req, res) => {
     try {
         const { nombre } = req.body;
@@ -11,7 +15,7 @@ exports.createEspacio = async (req, res) => {
         const result = await espacioModel.createEspacio(nombre);
 
         res.status(201).json({
-            message: 'Espacio creada',
+            message: 'Espacio creado',
             id: result.insertId
         });
     } catch (err) {
@@ -26,7 +30,9 @@ exports.createEspacio = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+ Este metodo es para llamar la funcion de leer espacios del modelo, los espacios se devuelven en un json
+ */
 exports.readEspacios = async (req, res) => {
     try {
         const result = await espacioModel.readEspacios();
@@ -37,7 +43,11 @@ exports.readEspacios = async (req, res) => {
     }
 
 };
-
+/*
+Aqui llamamos al metodo de actualizar un espacio del modelo, antes de esto comprobamos que el nombre del 
+espacio y el id no sean nulos, mantenemos un control del tipo de error posible, se devuelve un mensaje en un json en caso de 
+actualizarse el espacio.
+ */
 exports.updateEspacio = async (req, res) => {
     try {
         const { nombre } = req.body;
@@ -68,7 +78,11 @@ exports.updateEspacio = async (req, res) => {
 
 
 };
-
+/*
+Este metodo es para llamar la función de eliminar un espacio del modelo, se comprueba 
+que el id no sea nulo, se mantiene un control del error, y si se elimina el espacio se 
+devuelve un mensaje de confirmación.
+ */
 exports.deleteEspacio = async (req, res) => {
 
     try {
@@ -85,7 +99,7 @@ exports.deleteEspacio = async (req, res) => {
         });
 
     } catch (err) {
-        
+
         if (err.message === 'Espacio no encontrado') {
             return res.status(404).json({ message: err.message });
         }

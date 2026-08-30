@@ -1,5 +1,10 @@
 const aulaModel = require('../models/aulasModel');
-
+/**
+ Este metodo es para llamar al metodo de crear el aula en el modelo,
+ antes de llamar al metodo del modelo comprobamos que el curso no sea nulo, o que no tenga valor.
+ Tambien tenemos un control sobre el tipo de errores que devuelve, si se crea el aula se devuelve un mensaje 
+ de confirmación y el id del aula creada
+ */
 exports.createAula = async (req, res) => {
     try {
         const { curso } = req.body;
@@ -28,6 +33,10 @@ exports.createAula = async (req, res) => {
     }
 };
 
+/**
+ Este metodo es para llamar al metodo de leer aulas del modelo, se devuelven las aulas en un json
+ */
+
 exports.readAulas = async (req, res) => {
     try {
         const result = await aulaModel.readAulas();
@@ -36,7 +45,11 @@ exports.readAulas = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/**
+ Este metodo es para llamar al metodo de actualizar del modelo, antes de esto comprbamos
+ que los parametros necesarios no sean nulos, tambien mantenemos un control sobre el tipo de error.
+ Si se actualiza el aula se manda un mensaje de confirmacion
+ */
 exports.updateAula = async (req, res) => {
     try {
         const { curso } = req.body;
@@ -77,6 +90,12 @@ exports.updateAula = async (req, res) => {
     }
 };
 
+/*
+    Este metodo es para llamar al metodo de eliminar un aula del modelo, comprobamos que el id no sea nulo
+    y mantenemos un control sobre el tipo de error. Si se elimina el aula se manda un mensaje de confirmacion
+
+ */
+
 exports.deleteAula = async (req, res) => {
     try {
         const { id } = req.params;
@@ -104,7 +123,10 @@ exports.deleteAula = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+Este metodo es para llamar al metodo de leer un aula en especifico del modelo, 
+comprobamos que el id no sea nulo antes de la llamada. Se devuelve en un json
+ */
 exports.readAula = async (req, res) => {
     try {
         const { id } = req.params;

@@ -35,8 +35,8 @@ function MenuGuardiaDirector(){
                 </div>
 
                 <div className={styles.buttons}>
-                    <LogoutButton />
                     <MenuButton texto='Volver al Menú'/>
+                    <LogoutButton />
                 </div>
             </div>
         );

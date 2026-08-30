@@ -1,6 +1,10 @@
 const incidenciasModel = require('../models/incidenciasModel');
 
-
+/*
+Aqui llamamos a la funcion para crear una incidencia del modelo, comprobamos que los datos necesarios
+no sean nulos y mantenemos un control sobre los posibles tipos de errores, y devolvemos un mensaje 
+de confirmacion si se crea la incidencia.
+ */
 exports.createIncidencia = async (req, res) => {
     try {
         const { id_guardia, incidencia } = req.body;
@@ -41,6 +45,9 @@ exports.createIncidencia = async (req, res) => {
 
 };
 
+/*
+Este metodo llama a la funcion de leer las incidencias y las devuelve en un json
+ */
 exports.readIncidencias = async (req, res) => {
     try {
 
@@ -53,7 +60,10 @@ exports.readIncidencias = async (req, res) => {
     }
     const result = await incidenciasModel.readIncidencias();
 };
-
+/*
+Este metodo es similar al anterior, la diferencia es a la funcion que llaman en el modelo, 
+ya que en este se devuelve informacion de las guardias donde se producen las incidencias
+ */
 exports.readIncidenciasGuardia = async (req, res) => {
     try {
         const { id } = req.params;
@@ -78,7 +88,10 @@ exports.readIncidenciasGuardia = async (req, res) => {
 
 
 };
-
+/*Aqui llamamos al metodo de actualizar una incidencia del modelo, comprobamos que los datos
+necesarios para la actualizacion no sean nulos, mantenemos un control sobre los tipos de errores 
+y mandamos un mensaje de confirmacion si se actualiza la guardia
+ */
 exports.updateIncidencia = async (req, res) => {
     try {
 
@@ -109,7 +122,10 @@ exports.updateIncidencia = async (req, res) => {
     }
 
 };
-
+/*
+Este metodo es para llamar a la funcion de eliminar una incidencia del modelo, comprobamos que el id no
+sea nulo, controlamos los tipos de errores y devolvemos un mensaje de confirmación si se elimina la incidencia
+ */
 exports.deleteIncidencia = async (req, res) => {
     try {
         const { id } = req.params;
@@ -133,7 +149,10 @@ exports.deleteIncidencia = async (req, res) => {
     }
 
 };
-
+/*
+Este metodo es para llamar a la funcion del modelo de leer una incidencia, comprobamos que el id de la incidencia no sea nulo
+y se devuelve la incidencia en un json
+ */
 exports.readIncidencia = async (req, res) => {
     
     try {

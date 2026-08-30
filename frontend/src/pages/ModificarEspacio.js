@@ -119,8 +119,8 @@ function ModificarEspacio() {
             )}
 
             <div className={styles.buttons}>
-                <LogoutButton />
                 <EspaciosButton texto="Volver al Menu de Espacios" />
+                <LogoutButton />
             </div>
         </div>
     );

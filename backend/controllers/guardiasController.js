@@ -7,7 +7,11 @@ const {
     enviarCorreoGuardiaUpdateProfesorAsignado,
     enviarCorreoGuardiaUpdateProfesorAnterior
 } = require('../services/mailService');
-
+/* 
+En este metodo se llama a la funcion para crear una guardia en el modelo, se controla que 
+los parametros necesarios para la creación no sean nulos, se mantiene un control sobre los posibles tipos de errores 
+y se devuelve un mensaje de confirmacion si se crea la guardia, y tambien mandamos un correo al profesor asignado
+ */
 exports.createGuardia = async (req, res) => {
     try {
         const { fecha, hora_inicio, id_aula, id_espacio, dni, curso } = req.body;
@@ -76,7 +80,12 @@ exports.createGuardia = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+En este metodo llamamos a la funcion para crear todas las guardias de una vez del modelo, esto se usa en 
+la organizacion inicial, se comprueba que viene de una forma correcta el array de guardias y se mantiene un control
+sobre los posibles tipos de errores, si se crean se manda un mensaje de confirmacion y la longitud del array para saber cuantas
+guardias se han creado
+ */
 exports.createGuardiasCurso = async (req, res) => {
 
     try {
@@ -106,6 +115,10 @@ exports.createGuardiasCurso = async (req, res) => {
     }
 };
 
+/*
+En este metodo se llama a la funcion para leer las guardias del modelo, estas se devuelven en un json
+ */
+
 exports.readGuardias = async (req, res) => {
     try {
 
@@ -117,7 +130,12 @@ exports.readGuardias = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+En este metodo llamamos a la funcion para actualizar una guardia, antes de esto se comprueban que los parametros
+para actualizar la guardia no sean nulos, se mantiene un control sobre los datos nuevos y viejos para mandar 
+un correo al profesor anterior y al nuevo en el caso de que se cambie el profesor. Se mantiene un control de los posibles
+tipos de errores
+*/
 exports.updateGuardia = async (req, res) => {
     try {
 
@@ -174,6 +192,11 @@ exports.updateGuardia = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
+/*
+Este metodo es para llamar a la función para eliminar una guardia del modelo, se comprueba que el id 
+no sea nulo y se mantiene un control sobre los posible tipos de errores. Si se elimina la guardia
+se manda un mensaje de confirmacion
+ */
 
 exports.deleteGuardia = async (req, res) => {
     try {
@@ -198,7 +221,10 @@ exports.deleteGuardia = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+Este metodo es para llamar a la funcion de leer una sola guardia del modelo, se comprueba que el id no sea nulo y 
+se devuelve la guardia en un json
+ */
 exports.readGuardia = async (req, res) => {
     try {
 
@@ -219,7 +245,11 @@ exports.readGuardia = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
+/*
+Este metodo es para llamar la funcion de asignar automaticamente un curso a un profesor, 
+se comprube que los datos necesarios no sean nulos y se llama al metodo, y se envian correos de aviso a los profesores afectados
+por los cambios
+ */
 exports.asignarCursoAutomaticamente = async (req, res) => {
 
     try {
@@ -262,7 +292,11 @@ exports.asignarCursoAutomaticamente = async (req, res) => {
 
 
 }
-
+/*
+Este metodo es para llamar a la funcion de obtener las guardias para modificar hasta final de curso, este metodo se usa 
+cuando se modifica una guardia y el sistema te pregunta si quieres realizar los cambios hasta el final de curso, comrpbamos
+que los datos necesarios no sean nulos, y devolvemos la informacion en un json
+ */
 exports.obtenerGuardiaParaAutoCompletar = async (req, res) => {
     try {
         const { fecha, horaInicio, dni } = req.query;
@@ -281,7 +315,11 @@ exports.obtenerGuardiaParaAutoCompletar = async (req, res) => {
     }
 
 }
-
+/*
+En este metodo llamamos la funcion de consultar puntuacion del modelo, esta se usa cuando quieres asignar una guardia en un curso
+pero no de forma automatica, aqui no comprobamos que los valores sean nulos por que al llamarlo en el frontend no se 
+meten los datos desde un form, y estan validados previamente
+ */
 exports.consultarPutnuacion = async (req, res) => {
     try{
         

@@ -55,7 +55,7 @@ function ModificarGuardia() {
         const month = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
 
-        return `${day}-${month}-${year}`;
+        return `${day}/${month}/${year}`;
     };
 
     const formatearFechaBD = (fecha) => {
@@ -485,8 +485,8 @@ function ModificarGuardia() {
                 )}
 
                 <div className={styles.buttons}>
-                    <LogoutButton />
                     <GuardiasButton texto="Volver al Menu de Guardia" />
+                    <LogoutButton />
                 </div>
             </div>
         );
@@ -714,8 +714,8 @@ function ModificarGuardia() {
                 )}
 
                 <div className={styles.buttons}>
-                    <LogoutButton />
                     <GuardiasButton texto="Volver al Menu de Guardia" />
+                    <LogoutButton />
                 </div>
             </div>
         );
@@ -893,8 +893,8 @@ function ModificarGuardia() {
 
 
                 <div className={styles.buttons}>
-                    <LogoutButton />
                     <GuardiasButton texto="Volver al Menu de Guardia" />
+                    <LogoutButton />
                 </div>
             </div>
         );

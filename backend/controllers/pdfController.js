@@ -1,5 +1,13 @@
 const guardiasModel = require("../models/guardiasModel");
 const pdfService = require("../services/pdfService");
+const formatearFecha = (fecha) => {
+    const d = new Date(fecha);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+
+    return `${day}-${month}-${year}`;
+};
 
 exports.generarInformeDia = async (req, res) => {
     try {
@@ -17,7 +25,7 @@ exports.generarInformeDia = async (req, res) => {
 
         res.set({
             "Content-Type": "application/pdf",
-            "Content-Disposition": `inline; filename=informe-${fecha}.pdf`
+            "Content-Disposition": `inline; filename=informe-${formatearFecha(fecha)}.pdf`
         });
 
         res.send(pdf);
@@ -36,7 +44,7 @@ exports.generarInformeIntervalo = async (req, res) => {
 
         const { fechaInicio, fechaFin } = req.query;
 
-        if(!fechaInicio || !fechaFin){
+        if (!fechaInicio || !fechaFin) {
             return res.status(400).json({
                 message: "Las fechas no llegan."
             })
@@ -50,7 +58,7 @@ exports.generarInformeIntervalo = async (req, res) => {
 
         res.set({
             "Content-Type": "application/pdf",
-            "Content-Disposition": `inline; filename=informe-${fechaInicio}-${fechaFin}.pdf`
+            "Content-Disposition": `attachment; filename="informe-${formatearFecha(fechaInicio)}-${formatearFecha(fechaFin)}.pdf"`
         });
 
         res.send(pdf);

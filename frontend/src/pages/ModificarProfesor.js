@@ -281,8 +281,8 @@ function ModificarProfesor() {
                 )}
 
                 <div className={styles.buttons}>
-                    <LogoutButton />
                     <MenuButton texto="Volver al Menu" />
+                    <LogoutButton />
                 </div>
             </div>
         );

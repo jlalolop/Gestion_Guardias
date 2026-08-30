@@ -3,6 +3,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import esLocale from "@fullcalendar/core/locales/es";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import ToggleForm from "../components/toggleForm";
@@ -1099,6 +1100,7 @@ function Guardias() {
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
+          locale={esLocale}
           slotMinTime="08:15:00"
           slotMaxTime="15:00:00"
           slotDuration="00:05:00"
@@ -1865,7 +1867,16 @@ function Guardias() {
       }
 
       <div className={styles.buttons}>
-        <MenuButton texto="Volver al Menu" />
+        {profesor?.ocupacion === "DIRECTOR" && 
+          <button 
+          className={styles.button} 
+          onClick={() => navigate('/menuGuardiasDirector')}>
+            Volver al Menu Guardias
+          </button>
+        }
+        {(user?.rol === "ADMIN " || profesor?.ocupacion === "PROFESOR") &&
+          <MenuButton texto="Volver al Menu" />
+        }
         <LogoutButton />
       </div>
 

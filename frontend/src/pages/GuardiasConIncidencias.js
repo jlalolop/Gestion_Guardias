@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import LogoutButton from "../components/Logout";
-import GuardiasButton from "../components/guardiasButton";
 import styles from "../components/styles.module.css";
 
 function GuardiasConIncidencias() {
@@ -29,7 +28,7 @@ function GuardiasConIncidencias() {
         const month = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
 
-        return `${year}-${month}-${day}`;
+        return `${day}/${month}/${year}`;
     };
 
     const formatearHora = (hora) => hora?.slice(0, 5);
