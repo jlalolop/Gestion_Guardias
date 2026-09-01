@@ -85,11 +85,11 @@ function Guardias() {
 
   const formatearFecha = (fecha) => {
     const d = new Date(fecha);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+    const anyo = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
 
-    return `${year}-${month}-${day}`;
+    return `${anyo}-${mes}-${dia}`;
   };
 
   const formatearHora = (hora) => hora?.slice(0, 5);
@@ -619,10 +619,6 @@ function Guardias() {
     }
   };
 
-  const espacio = espacios.find(
-    e => e.id_espacio.toString() === espacioSeleccionado
-  );
-
   
 
   const cerrarPreview = () => {
@@ -630,53 +626,7 @@ function Guardias() {
   };
 
 
-  const asignarProfesores = (guardias, profesores) => {
 
-    const estado = profesores.map(p => ({
-      ...p,
-      total: 0,
-      dias: new Set()
-    }));
-
-    for (const guardia of guardias) {
-
-      const fecha = guardia.fecha.toDateString();
-
-
-      const candidatos = estado.filter(p => !p.dias.has(fecha));
-
-
-      candidatos.sort((a, b) => a.total - b.total);
-
-      if (candidatos.length === 0) {
-        console.log("No quedan profesores disponibles");
-        continue;
-      }
-
-
-      const minimo = candidatos[0].total;
-      const empatados = candidatos.filter(p => p.total === minimo);
-
-      const profesor =
-        empatados[Math.floor(Math.random() * empatados.length)];
-
-      guardia.dni = profesor.dni;
-      guardia.id_espacio = "4";
-
-      profesor.total++;
-      profesor.dias.add(fecha);
-    }
-
-
-
-    return guardias;
-  }
-
-
-
-
-
-  
 
   const cerrarTodos = () => {
     setMostrarForm(false);

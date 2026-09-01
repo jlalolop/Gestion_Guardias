@@ -8,11 +8,11 @@ En este codigo se crean los correos que se mandan a los profesores relacionados 
 
 const formatearFecha = (fecha) => {
     const d = new Date(fecha);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+    const anyo = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
 
-    return `${day}/${month}/${year}`;
+    return `${dia}/${mes}/${anyo}`;
 };
 
 const formatearHora = (hora) => hora?.slice(0, 5);
@@ -24,6 +24,16 @@ const transporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASS
     }
 });
+
+const tramosHorario = {
+    '08:15': 'Primera Hora',
+    '09:15': 'Segunda Hora',
+    '10:15': 'Tercera Hora',
+    '11:15': 'Recreo',
+    '11:45': 'Cuarta Hora',
+    '12:45': 'Quinta Hora',
+    '13:45': 'Sexta Hora'
+};
 
 const enviarCorreoGuardiaCreate = async (correo, nombre, fecha, horaInicio, horaFin, aula=null, espacio=null) => {
     await transporter.sendMail({
@@ -106,7 +116,7 @@ const enviarCorreoGuardiaCreate = async (correo, nombre, fecha, horaInicio, hora
           color:#2c3e50;
           font-weight:bold;
         ">
-          ${formatearHora(horaInicio)} - ${formatearHora(horaFin)}
+          ${tramosHorario[formatearHora(horaInicio)]}
         </span>
       </div>
 
@@ -256,7 +266,7 @@ const enviarCorreoGuardiaUpdateProfesorAsignado = async (
           color:#2c3e50;
           font-weight:bold;
         ">
-          ${formatearHora(horaInicio)} - ${formatearHora(horaFin)}
+          ${tramosHorario[formatearHora(horaInicio)]}
         </span>
       </div>
 
@@ -323,7 +333,7 @@ const enviarCorreoGuardiaUpdateProfesorAnterior = async(correo, nombre, fecha, h
         subject: 'Has sido desasignado de una guardia',
         html: `
         <h2>Hola, <strong>${nombre}</strong></h2>
-        <p>Se te ha desasignado de una guardia con <strong>fecha</strong>: ${formatearFecha(fecha)}, en el <strong>tramo horario</strong>: ${formatearHora(horaInicio)} - ${formatearHora(horaFin)}, <strong>lugar</strong> ${aula ? aula : espacio}</p>
+        <p>Se te ha desasignado de una guardia con <strong>fecha</strong>: ${formatearFecha(fecha)}, <strong>Hora</strong>: ${tramosHorario[formatearHora(horaInicio)]}, <strong>lugar</strong> ${aula ? aula : espacio}</p>
         `
     });
 };

@@ -51,20 +51,20 @@ function ModificarGuardia() {
 
     const formatearFecha = (fecha) => {
         const d = new Date(fecha);
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
+        const anyo = d.getFullYear();
+        const mes = String(d.getMonth() + 1).padStart(2, "0");
+        const dia = String(d.getDate()).padStart(2, "0");
 
-        return `${day}/${month}/${year}`;
+        return `${dia}/${mes}/${anyo}`;
     };
 
     const formatearFechaBD = (fecha) => {
         const d = new Date(fecha);
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
+        const anyo = d.getFullYear();
+        const mes = String(d.getMonth() + 1).padStart(2, "0");
+        const dia = String(d.getDate()).padStart(2, "0");
 
-        return `${year}-${month}-${day}`;
+        return `${anyo}-${mes}-${dia}`;
     }
 
     const formatearHora = (hora) => hora?.slice(0, 5);
