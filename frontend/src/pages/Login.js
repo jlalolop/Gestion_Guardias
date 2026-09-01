@@ -47,6 +47,7 @@ function Login() {
       </div> )}
 
     <div className={styles.body}>
+      <h1 className="style.titleLogin">Gestión Guardias</h1>
       <h2 className={styles.title}>Login</h2>
 
       <form onSubmit={handleLogin} className={styles.createForm}>
