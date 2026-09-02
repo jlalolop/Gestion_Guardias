@@ -40,7 +40,7 @@ exports.generarInformeDia = async ({ fecha, guardias }) => {
 
     let filas = "";
     const vacio = "No hubo incidencias";
-    console.log(guardias);
+    
 
     guardias.forEach(g => {
 
