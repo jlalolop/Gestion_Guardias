@@ -1050,6 +1050,7 @@ function Guardias() {
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
+          initialDate={fechaInicioCurso}
           locale={esLocale}
           slotMinTime="08:15:00"
           slotMaxTime="15:00:00"
