@@ -21,6 +21,7 @@ function Guardias() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [mostrarFormAsignar, setMostrarFormAsignar] = useState(false);
   const [mostrarFormInforme, setMostrarFormInforme] = useState(false);
+  const [mostrarFormPuntuacion, setMostrarFormPuntuacion] = useState(false);
   const [fechaInformeDia, setFechaInformeDia] = useState("");
   const [opcion, setOpcion] = useState("");
   const [opcionInforme, setOpcionInforme] = useState("")
@@ -348,6 +349,15 @@ function Guardias() {
     });
   };
 
+  const cambiarPuntuación = async (e) => {
+    e.preventDefault();
+    Swal.fire({
+        icon: "success",
+        title: "Puntuación modificada",
+        text: "La puntuación se ha modificado correctamente"
+      });
+  } 
+
 
   const deleteGuardia = async (idGuardia) => {
     try {
@@ -619,7 +629,7 @@ function Guardias() {
     }
   };
 
-  
+
 
   const cerrarPreview = () => {
     setMostrarPreview(false);
@@ -632,6 +642,7 @@ function Guardias() {
     setMostrarForm(false);
     setMostrarFormAsignar(false);
     setMostrarFormInforme(false);
+    setMostrarFormPuntuacion(false)
   }
   const abrirCrear = () => {
     if (!mostrarForm) {
@@ -641,6 +652,15 @@ function Guardias() {
       cerrarTodos();
     }
 
+  }
+
+  const abrirPuntuacion = () => {
+    if(!mostrarFormPuntuacion){
+      cerrarTodos();
+      setMostrarFormPuntuacion(true);
+    }else{
+      cerrarTodos();
+    }
   }
 
   const abrirAsignar = () => {
@@ -696,7 +716,7 @@ function Guardias() {
     )
   }
 
-  
+
 
   const PreviewReparto = ({
     tramos,
@@ -749,7 +769,7 @@ function Guardias() {
 
                   <strong>
                     {tramosHorario[tramo.hora_inicio]}
-                    
+
                   </strong>
 
                 </div>
@@ -834,7 +854,7 @@ function Guardias() {
           </div>
 
 
-          
+
 
           {tramoSeleccionado !== null && (
 
@@ -1242,6 +1262,13 @@ function Guardias() {
             textoCerrar="Cerrar Formulario"
           />
 
+          <ToggleForm
+            visible={mostrarFormPuntuacion}
+            setVisible={abrirPuntuacion}
+            textoAbrir="Cambiar puntuacion"
+            textoCerrar="Cerrar Formulario"
+          />
+
           <button
             className={styles.button}
             type="button"
@@ -1250,6 +1277,36 @@ function Guardias() {
           >
             Organizacion Semanal Inicial
           </button>
+
+          {mostrarFormPuntuacion && (
+            <div className={styles.createForm}>
+              <form onSubmit={cambiarPuntuación}>
+                <label for="eso">ESO</label>
+                <input
+                  type="number"
+                  id="eso"
+                  className={styles.input}
+                />
+                <label for="bach">Bachillerato</label>
+                <input
+                  type="number"
+                  id="bach"
+                  className={styles.input}
+                />
+                <label for="fp">Ciclos Formativos</label>
+                <input
+                  type="number"
+                  id="fp"
+                  className={styles.input}
+                />
+                <button className={styles.button} type="submit">
+                  Cambiar Puntuación
+                </button>
+
+              </form>
+
+            </div>
+          )}
 
           {mostrarPreview && (
 
@@ -1766,7 +1823,7 @@ function Guardias() {
                         setCurso("");
                       }
                     }}
-                    
+
                   >
                     <option value="">Selecciona un aula</option>
                     {aulas.map((aula) => (
@@ -1818,17 +1875,18 @@ function Guardias() {
       }
 
       <div className={styles.buttons}>
-        {profesor?.ocupacion === "DIRECTOR" && 
-          <button 
-          className={styles.button} 
-          onClick={() => navigate('/menuGuardiasDirector')}>
+        <LogoutButton />
+        {profesor?.ocupacion === "DIRECTOR" &&
+          <button
+            className={styles.button}
+            onClick={() => navigate('/menuGuardiasDirector')}>
             Volver al Menu Guardias
           </button>
         }
-        {(user?.rol === "ADMIN " || profesor?.ocupacion === "PROFESOR") &&
+        {(user?.rol === "ADMIN" || profesor?.ocupacion === "PROFESOR") &&
           <MenuButton texto="Volver al Menu" />
         }
-        <LogoutButton />
+        
       </div>
 
     </div >
